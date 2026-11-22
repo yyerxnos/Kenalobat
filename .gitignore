@@ -1,0 +1,22 @@
+
+# KenalObat - Git Ignore
+
+# Konfigurasi rahasia
+.env
+.env.*
+!.env.example
+config/database.php
+config/koneksi.php
+
+# File editor lokal
+.vscode/
+.idea/
+
+# File sementara dan log
+*.log
+.DS_Store
+Thumbs.db
+
+# Dependencies
+/vendor/
+/node_modules/
