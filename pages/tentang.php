@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/../includes/functions.php'; ?>
 <!doctype html>
 <html lang="id">
   <head>
@@ -22,7 +23,7 @@
       href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="/KenalObat/assets/css/style.css" />
+    <link rel="stylesheet" href="<?= versioned_asset_url('assets/css/style.css') ?>" />
     <link rel="stylesheet" href="/KenalObat/assets/css/animasi.css" />
     <link rel="stylesheet" href="/KenalObat/assets/css/drawer-redesign.css" />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
@@ -191,7 +192,7 @@
     <?php include '../includes/footer.php'; ?>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="/KenalObat/assets/js/script.js"></script>
+    <script src="<?= versioned_asset_url('assets/js/script.js') ?>"></script>
     <script src="/KenalObat/assets/js/animasi.js"></script>
     <!-- Data Architecture Scripts -->
     <script src="/KenalObat/assets/js/config/config.js"></script>

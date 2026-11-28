@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/../includes/functions.php'; ?>
 <!doctype html>
 <html lang="id">
 <head>
@@ -16,7 +17,7 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
 
   <!-- Project Stylesheets -->
-  <link rel="stylesheet" href="/KenalObat/assets/css/style.css">
+  <link rel="stylesheet" href="<?= versioned_asset_url('assets/css/style.css') ?>">
   <link rel="stylesheet" href="/KenalObat/assets/css/animasi.css">
 
   <style>
@@ -645,7 +646,7 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
   <!-- Login Interaction & Authentication Script -->
-  <script src="/KenalObat/assets/js/script.js"></script>
+  <script src="<?= versioned_asset_url('assets/js/script.js') ?>"></script>
   <script>
     document.addEventListener('DOMContentLoaded', function () {
       const togglePasswordBtn = document.getElementById('btnTogglePassword');
