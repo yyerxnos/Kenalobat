@@ -78,7 +78,7 @@
             <span class="medicine-category">ANALGESIK</span>
             <h2>Paracetamol</h2>
             <p>Meredakan demam dan nyeri ringan.</p>
-            <a href="/KenalObat/pages/detail-obat.php" class="card-link">
+            <a href="/KenalObat/pages/detail-obat.php?medicine=Paracetamol" class="card-link">
               Lihat detail <i class="bi bi-arrow-right"></i>
             </a>
           </div>
@@ -93,7 +93,7 @@
             <span class="medicine-category">ANTIBIOTIK</span>
             <h2>Amoxicillin</h2>
             <p>Antibiotik untuk infeksi bakteri tertentu.</p>
-            <a href="/KenalObat/pages/detail-obat.php" class="card-link">
+            <a href="/KenalObat/pages/detail-obat.php?medicine=Amoxicillin" class="card-link">
               Lihat detail <i class="bi bi-arrow-right"></i>
             </a>
           </div>
@@ -108,7 +108,7 @@
             <span class="medicine-category">ANTIHISTAMIN</span>
             <h2>Cetirizine</h2>
             <p>Membantu meredakan gejala alergi.</p>
-            <a href="/KenalObat/pages/detail-obat.php" class="card-link">
+            <a href="/KenalObat/pages/detail-obat.php?medicine=Cetirizine" class="card-link">
               Lihat detail <i class="bi bi-arrow-right"></i>
             </a>
           </div>
@@ -123,7 +123,7 @@
             <span class="medicine-category">REHIDRASI</span>
             <h2>Oralit</h2>
             <p>Mengganti cairan dan elektrolit tubuh.</p>
-            <a href="/KenalObat/pages/detail-obat.php" class="card-link">
+            <a href="/KenalObat/pages/detail-obat.php?medicine=Oralit" class="card-link">
               Lihat detail <i class="bi bi-arrow-right"></i>
             </a>
           </div>
@@ -156,7 +156,7 @@
   <script src="/KenalObat/assets/js/animasi.js"></script>
   <!-- Data Architecture Scripts -->
   <script src="/KenalObat/assets/js/config/config.js"></script>
-  <script src="data/mockData.js"></script>
+  <script src="/KenalObat/data/mockData.js"></script>
   <script src="/KenalObat/assets/js/repositories/dataRepository.js"></script>
   <script src="/KenalObat/assets/js/services/apiService.js"></script>
   <script src="/KenalObat/assets/js/components/uiComponents.js"></script>

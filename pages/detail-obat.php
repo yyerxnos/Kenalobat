@@ -30,8 +30,8 @@
       <nav class="drawer-nav">
         <a href="../index.php"><i class="bi bi-house-door" aria-hidden="true"></i><span>Beranda</span></a>
         <a class="is-current" href="/KenalObat/pages/daftar-obat.php"><i class="bi bi-capsule" aria-hidden="true"></i><span>Daftar Obat</span></a>
-        <a href="../index.php#edukasi"><i class="bi bi-book" aria-hidden="true"></i><span>Edukasi</span></a>
-        <a href="../index.php#tentang"><i class="bi bi-info-circle" aria-hidden="true"></i><span>Tentang</span></a>
+        <a href="/KenalObat/pages/edukasi.php"><i class="bi bi-book" aria-hidden="true"></i><span>Edukasi</span></a>
+        <a href="/KenalObat/pages/tentang.php"><i class="bi bi-info-circle" aria-hidden="true"></i><span>Tentang</span></a>
       </nav>
       <a class="drawer-login" href="/KenalObat/admin/login.php"><i class="bi bi-person" aria-hidden="true"></i><span>Login Admin</span></a>
       <div class="drawer-note">
@@ -103,7 +103,7 @@
   <script src="/KenalObat/assets/js/animasi.js"></script>
   <!-- Data Architecture Scripts -->
   <script src="/KenalObat/assets/js/config/config.js"></script>
-  <script src="data/mockData.js"></script>
+  <script src="/KenalObat/data/mockData.js"></script>
   <script src="/KenalObat/assets/js/repositories/dataRepository.js"></script>
   <script src="/KenalObat/assets/js/services/apiService.js"></script>
   <script src="/KenalObat/assets/js/components/uiComponents.js"></script>

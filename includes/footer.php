@@ -2,7 +2,7 @@
       <div class="container page-shell">
         <div class="footer-main">
           <div>
-            <a class="footer-mark" href="index.html"
+            <a class="footer-mark" href="/KenalObat/index.php"
               ><img
                 src="/KenalObat/assets/logo.png"
                 alt="Logo KenalObat"
@@ -16,7 +16,7 @@
           </div>
           <div>
             <h2>Navigasi</h2>
-            <a href="index.html">Beranda</a
+            <a href="/KenalObat/index.php">Beranda</a
             ><a href="/KenalObat/pages/daftar-obat.php">Daftar Obat</a
             ><a href="/KenalObat/pages/edukasi.php">Edukasi</a><a href="/KenalObat/pages/tentang.php">Tentang</a>
           </div>

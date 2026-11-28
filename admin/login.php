@@ -720,7 +720,7 @@
   </script>
   <!-- Data Architecture Scripts -->
   <script src="/KenalObat/assets/js/config/config.js"></script>
-  <script src="data/mockData.js"></script>
+  <script src="/KenalObat/data/mockData.js"></script>
   <script src="/KenalObat/assets/js/repositories/dataRepository.js"></script>
   <script src="/KenalObat/assets/js/services/apiService.js"></script>
   <script src="/KenalObat/assets/js/components/uiComponents.js"></script>

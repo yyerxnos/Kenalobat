@@ -112,7 +112,7 @@
               mudah untuk menambah pengetahuan tentang penggunaan obat yang
               tepat.
             </p>
-            <form class="hero-search" action="daftar-obat.html" method="get">
+            <form class="hero-search" action="/KenalObat/pages/daftar-obat.php" method="get">
               <i class="bi bi-search" aria-hidden="true"></i>
               <label class="visually-hidden" for="home-search"
                 >Cari nama obat</label
@@ -144,7 +144,7 @@
               />
               <h3>Paracetamol</h3>
               <p>Meredakan demam dan nyeri ringan.</p>
-              <a href="detail-obat.php?medicine=Paracetamol"
+              <a href="/KenalObat/pages/detail-obat.php?medicine=Paracetamol"
                 >Lihat Detail <i class="bi bi-arrow-right"></i
               ></a>
             </article>
@@ -156,7 +156,7 @@
               />
               <h3>Cetirizine</h3>
               <p>Membantu meredakan gejala alergi.</p>
-              <a href="detail-obat.php?medicine=Cetirizine"
+              <a href="/KenalObat/pages/detail-obat.php?medicine=Cetirizine"
                 >Lihat Detail <i class="bi bi-arrow-right"></i
               ></a>
             </article>
@@ -168,7 +168,7 @@
               />
               <h3>Amoxicillin</h3>
               <p>Antibiotik untuk infeksi bakteri tertentu.</p>
-              <a href="detail-obat.php?medicine=Amoxicillin"
+              <a href="/KenalObat/pages/detail-obat.php?medicine=Amoxicillin"
                 >Lihat Detail <i class="bi bi-arrow-right"></i
               ></a>
             </article>
@@ -176,7 +176,7 @@
               <img src="/KenalObat/assets/obat/oralit.jpg" alt="Oralit" loading="lazy" />
               <h3>Oralit</h3>
               <p>Mengganti cairan dan elektrolit tubuh.</p>
-              <a href="detail-obat.php?medicine=Oralit"
+              <a href="/KenalObat/pages/detail-obat.php?medicine=Oralit"
                 >Lihat Detail <i class="bi bi-arrow-right"></i
               ></a>
             </article>
@@ -188,15 +188,15 @@
           <p class="section-kicker">Jelajahi berdasarkan kebutuhan</p>
           <h2>Kategori Obat</h2>
           <div class="category-grid">
-            <a class="category-item" href="daftar-obat.php?category=analgesik"
+            <a class="category-item" href="/KenalObat/pages/daftar-obat.php?category=analgesik"
               ><i class="bi bi-thermometer-half"></i><span>Demam</span></a
             >
-            <a class="category-item" href="daftar-obat.php?category=antibiotik"
+            <a class="category-item" href="/KenalObat/pages/daftar-obat.php?category=antibiotik"
               ><i class="bi bi-prescription2"></i><span>Antibiotik</span></a
             >
             <a
               class="category-item"
-              href="daftar-obat.php?category=antihistamin"
+              href="/KenalObat/pages/daftar-obat.php?category=antihistamin"
               ><i class="bi bi-flower1"></i><span>Alergi</span></a
             >
             <a class="category-item all" href="/KenalObat/pages/daftar-obat.php"

@@ -106,19 +106,19 @@
             <div class="row g-0 align-items-center">
               <div class="col-lg-6">
                 <div class="featured-img-wrap h-100">
-                  <img src="/KenalObat/assets/edukasi-hero.webp" alt="Cara Menggunakan Obat dengan Benar" class="img-fluid w-100 h-100" style="object-fit: cover; min-height: 350px;">
+                  <img src="/KenalObat/assets/edukasi-hero.webp" alt="Panduan Membaca Label Obat dengan Benar dan Aman" class="img-fluid w-100 h-100" style="object-fit: cover; min-height: 350px;">
                 </div>
               </div>
               <div class="col-lg-6">
                 <div class="p-4 p-md-5">
                   <span class="category-tag badge bg-light text-teal mb-3">PANDUAN UTAMA</span>
-                  <h3 class="h2 text-dark-navy fw-bold mb-3">Cara Menggunakan Obat dengan Benar</h3>
+                  <h3 class="h2 text-dark-navy fw-bold mb-3">Panduan Membaca Label Obat dengan Benar dan Aman</h3>
                   <p class="text-secondary mb-4">
-                    Panduan komprehensif mengenai prinsip 5 Tepat dalam menggunakan obat: Tepat Obat, Tepat Dosis, Tepat Cara, Tepat Waktu, dan Tepat Pasien. Pelajari cara membaca etiket dan aturan dosis secara aman dan tepat.
+                    Pahami simbol, aturan dosis, serta tanggal kadaluarsa sebelum mengonsumsi obat apa pun.
                   </p>
                   <div class="editorial-meta pt-3 border-top border-light d-flex align-items-center justify-content-between">
-                    <span class="small text-muted"><i class="bi bi-clock me-1"></i> 27 Nov 2026 • 5 menit baca</span>
-                    <a href="../detail-edukasi.php?id=${featured.id}" class="text-teal fw-bold text-decoration-none">
+                    <span class="small text-muted"><i class="bi bi-clock me-1"></i> 18 Feb 2026 • 4 menit baca</span>
+                    <a href="/KenalObat/pages/detail-edukasi.php?id=1" class="text-teal fw-bold text-decoration-none">
                       Baca Artikel <i class="bi bi-arrow-right"></i>
                     </a>
                   </div>
@@ -142,15 +142,15 @@
             <div class="col-lg-4 col-md-6">
               <article class="article-card h-100 bg-white border rounded-4 overflow-hidden shadow-sm p-3">
                 <div class="article-thumb mb-3">
-                  <img src="/KenalObat/assets/edukasi-1.webp" alt="Pentingnya Membaca Aturan Pakai Obat" class="img-fluid rounded-3 w-100" style="height: 200px; object-fit: cover;">
+                  <img src="/KenalObat/assets/edukasi-1.webp" alt="Bahaya Penggunaan Antibiotik Tanpa Resep Dokter" class="img-fluid rounded-3 w-100" style="height: 200px; object-fit: cover;">
                 </div>
                 <div class="article-body d-flex flex-column h-100">
-                  <span class="category-tag text-teal small fw-bold mb-2">PANDUAN PAKAI</span>
-                  <h3 class="h5 fw-bold text-dark-navy mb-2">Pentingnya Membaca Aturan Pakai Obat</h3>
-                  <p class="small text-secondary mb-4">Memahami petunjuk penggunaan, frekuensi konsumsi, dan instruksi khusus sebelum minum obat.</p>
+                  <span class="category-tag text-teal small fw-bold mb-2">KEAMANAN OBAT</span>
+                  <h3 class="h5 fw-bold text-dark-navy mb-2">Bahaya Penggunaan Antibiotik Tanpa Resep Dokter</h3>
+                  <p class="small text-secondary mb-4">Penggunaan antibiotik yang tidak tepat memicu resistensi bakteri berbahaya bagi kesehatan.</p>
                   <div class="editorial-meta pt-3 border-top border-light d-flex align-items-center justify-content-between mt-auto">
-                    <span class="small text-muted"><i class="bi bi-clock me-1"></i> 25 Nov 2026</span>
-                    <a href="#" class="text-teal small fw-bold text-decoration-none">Baca <i class="bi bi-arrow-right"></i></a>
+                    <span class="small text-muted"><i class="bi bi-clock me-1"></i> 15 Feb 2026</span>
+                    <a href="/KenalObat/pages/detail-edukasi.php?id=2" class="text-teal small fw-bold text-decoration-none">Baca <i class="bi bi-arrow-right"></i></a>
                   </div>
                 </div>
               </article>
@@ -160,15 +160,15 @@
             <div class="col-lg-4 col-md-6">
               <article class="article-card h-100 bg-white border rounded-4 overflow-hidden shadow-sm p-3">
                 <div class="article-thumb mb-3">
-                  <img src="/KenalObat/assets/edukasi-2.webp" alt="Perbedaan Obat Bebas dan Obat Keras" class="img-fluid rounded-3 w-100" style="height: 200px; object-fit: cover;">
+                  <img src="/KenalObat/assets/edukasi-2.webp" alt="Tips Menyimpan Obat di Rumah Agar Efektivitas Terjaga" class="img-fluid rounded-3 w-100" style="height: 200px; object-fit: cover;">
                 </div>
                 <div class="article-body d-flex flex-column h-100">
-                  <span class="category-tag text-teal small fw-bold mb-2">GOLONGAN OBAT</span>
-                  <h3 class="h5 fw-bold text-dark-navy mb-2">Mengenal Perbedaan Obat Bebas dan Obat Keras</h3>
-                  <p class="small text-secondary mb-4">Ketahui arti logo lingkaran hijau, biru, dan merah pada kemasan obat agar tidak salah beli.</p>
+                  <span class="category-tag text-teal small fw-bold mb-2">PENYIMPANAN</span>
+                  <h3 class="h5 fw-bold text-dark-navy mb-2">Tips Menyimpan Obat di Rumah Agar Efektivitas Terjaga</h3>
+                  <p class="small text-secondary mb-4">Hindari tempat lembap dan paparan sinar matahari langsung yang dapat merusak zat aktif obat.</p>
                   <div class="editorial-meta pt-3 border-top border-light d-flex align-items-center justify-content-between mt-auto">
-                    <span class="small text-muted"><i class="bi bi-clock me-1"></i> 20 Nov 2026</span>
-                    <a href="#" class="text-teal small fw-bold text-decoration-none">Baca <i class="bi bi-arrow-right"></i></a>
+                    <span class="small text-muted"><i class="bi bi-clock me-1"></i> 12 Feb 2026</span>
+                    <a href="/KenalObat/pages/detail-edukasi.php?id=3" class="text-teal small fw-bold text-decoration-none">Baca <i class="bi bi-arrow-right"></i></a>
                   </div>
                 </div>
               </article>
@@ -178,15 +178,15 @@
             <div class="col-lg-4 col-md-6">
               <article class="article-card h-100 bg-white border rounded-4 overflow-hidden shadow-sm p-3">
                 <div class="article-thumb mb-3">
-                  <img src="/KenalObat/assets/edukasi-3.webp" alt="Tips Menyimpan Obat di Rumah" class="img-fluid rounded-3 w-100" style="height: 200px; object-fit: cover;">
+                  <img src="/KenalObat/assets/edukasi-3.webp" alt="Mengenal Efek Samping Obat dan Cara Mengatasinya" class="img-fluid rounded-3 w-100" style="height: 200px; object-fit: cover;">
                 </div>
                 <div class="article-body d-flex flex-column h-100">
-                  <span class="category-tag text-teal small fw-bold mb-2">PENYIMPANAN</span>
-                  <h3 class="h5 fw-bold text-dark-navy mb-2">Tips Menyimpan Obat di Rumah</h3>
-                  <p class="small text-secondary mb-4">Cara simpan obat yang tepat agar tidak cepat rusak dan terjaga efektivitasnya.</p>
+                  <span class="category-tag text-teal small fw-bold mb-2">EDUKASI OBAT</span>
+                  <h3 class="h5 fw-bold text-dark-navy mb-2">Mengenal Efek Samping Obat dan Cara Mengatasinya</h3>
+                  <p class="small text-secondary mb-4">Setiap obat memiliki potensi efek samping. Pelajari kapan harus berkonsultasi dengan apoteker.</p>
                   <div class="editorial-meta pt-3 border-top border-light d-flex align-items-center justify-content-between mt-auto">
-                    <span class="small text-muted"><i class="bi bi-clock me-1"></i> 18 Nov 2026</span>
-                    <a href="#" class="text-teal small fw-bold text-decoration-none">Baca <i class="bi bi-arrow-right"></i></a>
+                    <span class="small text-muted"><i class="bi bi-clock me-1"></i> 10 Feb 2026</span>
+                    <a href="/KenalObat/pages/detail-edukasi.php?id=4" class="text-teal small fw-bold text-decoration-none">Baca <i class="bi bi-arrow-right"></i></a>
                   </div>
                 </div>
               </article>
@@ -245,7 +245,7 @@
     <script src="/KenalObat/assets/js/animasi.js"></script>
     <!-- Data Architecture Scripts -->
     <script src="/KenalObat/assets/js/config/config.js"></script>
-    <script src="data/mockData.js"></script>
+    <script src="/KenalObat/data/mockData.js"></script>
     <script src="/KenalObat/assets/js/repositories/dataRepository.js"></script>
     <script src="/KenalObat/assets/js/services/apiService.js"></script>
     <script src="/KenalObat/assets/js/components/uiComponents.js"></script>

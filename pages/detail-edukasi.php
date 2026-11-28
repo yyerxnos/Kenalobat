@@ -61,7 +61,7 @@
     <?php include '../includes/footer.php'; ?>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="data/mockData.js"></script>
+    <script src="/KenalObat/data/mockData.js"></script>
     <script>
       document.addEventListener('DOMContentLoaded', () => {
         const params = new URLSearchParams(window.location.search);
@@ -75,7 +75,9 @@
           document.getElementById('article-desc').textContent = article.deskripsi_singkat;
           document.getElementById('article-date').textContent = article.tanggal_publikasi;
           document.getElementById('article-time').textContent = article.waktu_baca;
-          document.getElementById('article-image').src = article.gambar_thumbnail;
+          const image = document.getElementById('article-image');
+          image.src = article.gambar_thumbnail;
+          image.alt = article.judul_artikel;
           document.getElementById('article-content').innerText = article.isi_artikel;
         } else {
           document.getElementById('article-content').innerHTML = '<p>Konten tidak tersedia.</p>';
