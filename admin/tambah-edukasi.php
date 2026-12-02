@@ -29,18 +29,7 @@ wajibLoginAdmin();
 </head>
 <body>
 
-<div id="sidebar">
-  <div class="d-flex align-items-center mb-4 px-2">
-    <img src="/KenalObat/assets/logo.png" width="36" height="36" class="me-2">
-    <span class="fw-bold fs-5">Kenal<span style="color: var(--ko-primary);">Obat</span></span>
-  </div>
-  <nav class="nav flex-column">
-    <a href="/KenalObat/admin/dashboard.php" class="nav-link"><i class="bi bi-grid-fill me-2"></i>Dashboard</a>
-    <a href="/KenalObat/admin/obat.php" class="nav-link"><i class="bi bi-capsule me-2"></i>Kelola Obat</a>
-    <a href="/KenalObat/admin/kategori.php" class="nav-link"><i class="bi bi-layers me-2"></i>Kelola Kategori</a>
-    <a href="/KenalObat/admin/edukasi.php" class="nav-link active"><i class="bi bi-book me-2"></i>Kelola Edukasi</a>
-  </nav>
-</div>
+<?php require __DIR__ . '/../includes/admin-sidebar.php'; ?>
 
 <div id="main-content">
   <div class="mb-4">
