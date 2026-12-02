@@ -1,6 +1,11 @@
 <?php
-require_once __DIR__ . '/../includes/auth.php';
-wajibLoginAdmin();
+require_once __DIR__ . '/../includes/admin-crud.php';
+
+$total = $koneksi->query(
+    'SELECT (SELECT COUNT(*) FROM obat) AS obat,
+            (SELECT COUNT(*) FROM kategori_obat) AS kategori,
+            (SELECT COUNT(*) FROM artikel_edukasi) AS artikel'
+)->fetch_assoc();
 ?>
 
 <!doctype html>
@@ -48,7 +53,7 @@ wajibLoginAdmin();
       <div class="stat-card d-flex justify-content-between align-items-center">
         <div>
           <div class="text-secondary small fw-medium">Total Obat</div>
-          <div class="fs-2 fw-bold my-1">67</div>
+          <div class="fs-2 fw-bold my-1"><?= (int) $total['obat'] ?></div>
           <div class="text-secondary small">Obat Terdaftar</div>
         </div>
         <div class="stat-icon"><i class="bi bi-capsule"></i></div>
@@ -58,7 +63,7 @@ wajibLoginAdmin();
       <div class="stat-card d-flex justify-content-between align-items-center">
         <div>
           <div class="text-secondary small fw-medium">Total Kategori</div>
-          <div class="fs-2 fw-bold my-1">8</div>
+          <div class="fs-2 fw-bold my-1"><?= (int) $total['kategori'] ?></div>
           <div class="text-secondary small">Kategori tersedia</div>
         </div>
         <div class="stat-icon"><i class="bi bi-layers"></i></div>
@@ -68,7 +73,7 @@ wajibLoginAdmin();
       <div class="stat-card d-flex justify-content-between align-items-center">
         <div>
           <div class="text-secondary small fw-medium">Total Edukasi</div>
-          <div class="fs-2 fw-bold my-1">12</div>
+          <div class="fs-2 fw-bold my-1"><?= (int) $total['artikel'] ?></div>
           <div class="text-secondary small">Artikel edukasi</div>
         </div>
         <div class="stat-icon"><i class="bi bi-book"></i></div>

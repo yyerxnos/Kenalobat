@@ -1,6 +1,12 @@
 <?php
-require_once __DIR__ . '/../includes/auth.php';
-wajibLoginAdmin();
+require_once __DIR__ . '/../includes/admin-crud.php';
+
+$pesan = hapusAdmin('artikel_edukasi', 'edukasi.php');
+$daftar = $koneksi->query(
+    'SELECT id, judul_artikel, tanggal_publikasi, sumber_informasi
+     FROM artikel_edukasi
+     ORDER BY tanggal_publikasi DESC, id DESC'
+)->fetch_all(MYSQLI_ASSOC);
 ?>
 <!doctype html>
 <html lang="id">
@@ -43,16 +49,33 @@ wajibLoginAdmin();
     <a href="/KenalObat/admin/tambah-edukasi.php" class="btn btn-teal px-3 py-2"><i class="bi bi-plus me-1"></i>Tambah Edukasi</a>
   </div>
 
+  <?php tampilPesanAdmin($pesan); ?>
+
   <div class="table-container p-3 mb-3">
     <table class="table mb-0">
       <thead>
         <tr><th>Judul Artikel</th><th>Tanggal Rilis</th><th>Aksi</th></tr>
       </thead>
       <tbody>
-        <tr><td>Pentingnya Cuci Tangan</td><td>12 Des 2026</td><td><i class="bi bi-pencil text-primary me-2"></i><i class="bi bi-trash text-danger"></i></td></tr>
-        <tr><td>Mengenal Jenis Antibiotik</td><td>10 Des 2026</td><td><i class="bi bi-pencil text-primary me-2"></i><i class="bi bi-trash text-danger"></i></td></tr>
-        <tr><td>Tips Menghindari Alergi</td><td>08 Des 2026</td><td><i class="bi bi-pencil text-primary me-2"></i><i class="bi bi-trash text-danger"></i></td></tr>
-      </tbody>
+  <?php foreach ($daftar as $baris): ?>
+    <tr>
+      <td>
+        <?= h($baris['judul_artikel']) ?>
+        <?php if (!empty($baris['sumber_informasi'])): ?>
+          <div class="small text-muted" style="white-space: pre-line;">
+            <?= h($baris['sumber_informasi']) ?>
+          </div>
+        <?php endif; ?>
+      </td>
+      <td><?= h($baris['tanggal_publikasi']) ?></td>
+      <td><?php aksiAdmin('edit-edukasi.php', (int) $baris['id']); ?></td>
+    </tr>
+  <?php endforeach; ?>
+
+  <?php if (!$daftar): ?>
+    <tr><td colspan="3">Belum ada artikel.</td></tr>
+  <?php endif; ?>
+</tbody>
     </table>
     <div class="mt-3 text-secondary small">Menampilkan 1 - 3 dari 12 Artikel</div>
   </div>
