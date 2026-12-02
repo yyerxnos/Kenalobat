@@ -1,3 +1,7 @@
+<?php
+require_once __DIR__ . '/../includes/auth.php';
+wajibLoginAdmin();
+?>
 <!doctype html>
 <html lang="id">
 <head>

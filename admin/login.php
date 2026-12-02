@@ -1,4 +1,49 @@
 <?php require_once __DIR__ . '/../includes/functions.php'; ?>
+<?php
+
+require_once __DIR__ . '/../includes/functions.php';
+require_once __DIR__ . '/../includes/auth.php';
+
+if (!empty($_SESSION['admin_id'])) {
+    header('Location: dashboard.php');
+    exit;
+}
+
+$pesanError = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!tokenFormValid()) {
+        $pesanError = 'Form sudah kedaluwarsa. Silakan coba masuk lagi.';
+    } else {
+        require_once __DIR__ . '/../config/koneksi.php';
+
+        $email = trim((string) filter_input(INPUT_POST, 'email'));
+        $password = (string) filter_input(INPUT_POST, 'password');
+
+        $stmt = $koneksi->prepare(
+            'SELECT id, password_hash
+             FROM admins
+             WHERE email = ? AND is_active = 1
+             LIMIT 1'
+        );
+        $stmt->bind_param('s', $email);
+        $stmt->execute();
+        $admin = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+
+        if ($admin && password_verify($password, $admin['password_hash'])) {
+            session_regenerate_id(true);
+            $_SESSION['admin_id'] = (int) $admin['id'];
+            $_SESSION['token_form'] = bin2hex(random_bytes(32));
+
+            header('Location: dashboard.php');
+            exit;
+        }
+
+        $pesanError = 'Email atau password salah, atau akun tidak aktif.';
+    }
+}
+?>
 <!doctype html>
 <html lang="id">
 <head>
@@ -588,20 +633,22 @@
               <p class="admin-card-subtitle">Masuk ke ruang pengelolaan konten KenalObat.</p>
 
               <!-- Alert Container for Feedback -->
-              <div id="authAlert" class="alert alert-danger auth-alert" role="alert">
-                <i class="bi bi-exclamation-triangle-fill me-2"></i>
-                <span id="authAlertMessage">Email atau password yang Anda masukkan salah.</span>
-              </div>
+                <?php if ($pesanError !== ''): ?>
+                  <div class="alert alert-danger" role="alert">
+                    <?= htmlspecialchars($pesanError, ENT_QUOTES, 'UTF-8') ?>
+                  </div>
+                <?php endif; ?>
 
               <!-- Form -->
-              <form id="adminLoginForm" action="javascript:void(0);" novalidate>
+             <form id="adminLoginForm" action="login.php" method="post">
+              <input type="hidden" name="token_form" value="<?= $_SESSION['token_form'] ?>">
                 
                 <!-- Email Input -->
                 <div class="form-group-custom">
                   <label for="adminEmail" class="form-label-custom">Email</label>
                   <div class="input-icon-group">
                     <i class="bi bi-envelope input-icon-left" aria-hidden="true"></i>
-                    <input type="email" id="adminEmail" class="form-control-custom" placeholder="admin@kenalobat.id" required autocomplete="username">
+                   <input type="email" id="adminEmail" name="email" class="form-control-custom" placeholder="admin@kenalobat.id" required autocomplete="username">
                   </div>
                 </div>
 
@@ -610,7 +657,7 @@
                   <label for="adminPassword" class="form-label-custom">Password</label>
                   <div class="input-icon-group has-right-icon">
                     <i class="bi bi-lock input-icon-left" aria-hidden="true"></i>
-                    <input type="password" id="adminPassword" class="form-control-custom" placeholder="Masukkan password" required autocomplete="current-password">
+                    <input type="password" id="adminPassword" name="password" class="form-control-custom" placeholder="Masukkan password" required autocomplete="current-password">
                     <button type="button" id="btnTogglePassword" class="btn-toggle-password" aria-label="Tampilkan password" title="Tampilkan password">
                       <i class="bi bi-eye" id="iconTogglePassword" aria-hidden="true"></i>
                     </button>
@@ -671,50 +718,6 @@
             iconTogglePassword.classList.remove('bi-eye-slash');
             iconTogglePassword.classList.add('bi-eye');
           }
-        });
-      }
-
-      // 2. Form Submission Handling
-      if (loginForm) {
-        loginForm.addEventListener('submit', function (e) {
-          e.preventDefault();
-          if (authAlert) authAlert.style.display = 'none';
-
-          const emailValue = document.getElementById('adminEmail').value.trim();
-          const passwordValue = passwordInput.value;
-
-          if (!emailValue || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailValue)) {
-            if (authAlert && authAlertMessage) {
-              authAlertMessage.textContent = 'Masukkan alamat email yang valid.';
-              authAlert.style.display = 'block';
-            }
-            return;
-          }
-
-          if (!passwordValue) {
-            if (authAlert && authAlertMessage) {
-              authAlertMessage.textContent = 'Password tidak boleh kosong.';
-              authAlert.style.display = 'block';
-            }
-            return;
-          }
-
-          // Loading state
-          submitBtn.disabled = true;
-          const originalIcon = submitBtn.querySelector('i').className;
-          submitBtn.querySelector('i').className = 'spinner-border spinner-border-sm';
-          submitText.textContent = 'Memproses...';
-
-          setTimeout(function () {
-            submitBtn.disabled = false;
-            submitBtn.querySelector('i').className = originalIcon;
-            submitText.textContent = 'Masuk ke Dashboard';
-
-            if (authAlert && authAlertMessage) {
-              authAlertMessage.textContent = 'Autentikasi administrator belum terhubung ke sistem backend.';
-              authAlert.style.display = 'block';
-            }
-          }, 800);
         });
       }
     });

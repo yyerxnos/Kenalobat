@@ -1,3 +1,8 @@
+<?php
+require_once __DIR__ . '/../includes/auth.php';
+wajibLoginAdmin();
+?>
+
 <!doctype html>
 <html lang="id">
 <head>
@@ -40,7 +45,13 @@
     <a href="/KenalObat/admin/edukasi.php" class="nav-link"><i class="bi bi-book me-2"></i>Kelola Edukasi</a>
   </nav>
   <div style="position: absolute; bottom: 1.5rem; width: calc(100% - 2rem);">
-    <a href="/KenalObat/admin/login.php" class="nav-link text-danger"><i class="bi bi-box-arrow-right me-2"></i>Keluar</a>
+   <form action="logout.php" method="post" class="m-0">
+  <input type="hidden" name="token_form" value="<?= $_SESSION['token_form'] ?>">
+
+  <button type="submit" class="nav-link text-danger border-0 bg-transparent">
+    <i class="bi bi-box-arrow-right me-2"></i>Keluar
+  </button>
+</form>
   </div>
 </div>
 
