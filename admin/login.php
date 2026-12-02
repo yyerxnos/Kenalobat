@@ -585,8 +585,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <span class="blob-bottom-right"></span>
   </div>
 
-  <!-- Header Section with Logo -->
-  <?php include '../includes/header.php'; ?>
+  <!-- Header Section with Logo; tanpa tombol hamburger pada halaman login -->
+  <header class="site-header">
+    <nav class="navbar navbar-expand-lg" aria-label="Header login admin">
+      <div class="container-fluid page-shell">
+        <a class="brand" href="/KenalObat/index.php">
+          <img src="/KenalObat/assets/logo.png" alt="" width="42" height="42" />
+          <span>Kenal<span>Obat</span></span>
+        </a>
+      </div>
+    </nav>
+  </header>
 
   <!-- Main Split Layout -->
   <main class="admin-login-main">
