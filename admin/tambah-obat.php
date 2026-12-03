@@ -1,7 +1,107 @@
 <?php
-require_once __DIR__ . '/../includes/auth.php';
-wajibLoginAdmin();
+
+require_once __DIR__ . '/../includes/admin-crud.php';
+
+$id = !empty($modeEdit) ? idAdmin(INPUT_GET) : 0;
+$pesan = '';
+
+$kolom = [
+    'nama_obat'            => ['Nama Obat', 150, 0, true],
+    'deskripsi_singkat'    => ['Deskripsi Obat', 500, 3, true],
+    'zat_aktif'            => ['Zat Aktif', 150, 0, false],
+    'manfaat_obat'         => ['Manfaat Obat', 15000, 3, true],
+    'aturan_pakai'         => ['Aturan Pakai', 15000, 3, true],
+    'efek_samping'         => ['Efek Samping Obat', 15000, 3, true],
+    'peringatan_obat'      => ['Peringatan Obat', 15000, 3, true],
+    'peringatan_ibu_hamil' => ['Peringatan untuk Ibu Hamil', 15000, 3, false],
+];
+
+$kategori = $koneksi->query(
+    'SELECT id, nama_kategori FROM kategori_obat ORDER BY nama_kategori'
+)->fetch_all(MYSQLI_ASSOC);
+
+$data = array_fill_keys(array_keys($kolom), '');
+$data['kategori_id'] = 0;
+
+if ($id) {
+    $data = dbAdmin(
+        'SELECT id, kategori_id, nama_obat, deskripsi_singkat, zat_aktif,
+                manfaat_obat, aturan_pakai, efek_samping, peringatan_obat,
+                peringatan_ibu_hamil, gambar_obat,
+                foto_blob IS NOT NULL AS ada_foto
+         FROM obat WHERE id = ?',
+        'i',
+        $id
+    )->get_result()->fetch_assoc();
+
+    if (!$data) {
+        http_response_code(404);
+        exit('Obat tidak ditemukan.');
+    }
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    cekFormAdmin();
+    $data['kategori_id'] = idAdmin(INPUT_POST, 'kategori_id');
+
+    foreach ($kolom as $nama => [$label, $maks, $baris, $wajib]) {
+        $data[$nama] = teksAdmin($nama);
+    }
+
+    try {
+        foreach ($kolom as $nama => [$label, $maks, $baris, $wajib]) {
+            if (($wajib && $data[$nama] === '') || mb_strlen($data[$nama]) > $maks) {
+                throw new InvalidArgumentException("Periksa isian {$label}.");
+            }
+        }
+
+        $foto = uploadFotoAdmin('gambar_obat');
+        $nilai = [
+            (int) $data['kategori_id'],
+            $data['nama_obat'],
+            $data['deskripsi_singkat'],
+            $data['zat_aktif'],
+            $data['manfaat_obat'],
+            $data['aturan_pakai'],
+            $data['efek_samping'],
+            $data['peringatan_obat'],
+            $data['peringatan_ibu_hamil'],
+            $foto,
+        ];
+        $tipe = 'i' . str_repeat('s', 8) . 'b';
+
+        if ($id) {
+            dbAdmin(
+                'UPDATE obat
+                 SET kategori_id = ?, nama_obat = ?, deskripsi_singkat = ?,
+                     zat_aktif = ?, manfaat_obat = ?, aturan_pakai = ?,
+                     efek_samping = ?, peringatan_obat = ?, peringatan_ibu_hamil = ?,
+                     foto_blob = COALESCE(?, foto_blob)
+                 WHERE id = ?',
+                $tipe . 'i',
+                ...array_merge($nilai, [$id])
+            );
+        } else {
+            dbAdmin(
+                "INSERT INTO obat
+                 (kategori_id, nama_obat, deskripsi_singkat, zat_aktif,
+                  dosis_atau_kekuatan, manfaat_obat, aturan_pakai, efek_samping,
+                  peringatan_obat, peringatan_ibu_hamil, foto_blob, slug)
+                 VALUES (?, ?, ?, ?, '', ?, ?, ?, ?, ?, ?, ?)",
+                $tipe . 's',
+                ...array_merge($nilai, [slugAdmin($data['nama_obat'])])
+            );
+        }
+
+        kembaliAdmin('obat.php');
+    } catch (InvalidArgumentException $error) {
+        $pesan = $error->getMessage();
+    } catch (mysqli_sql_exception $error) {
+        $pesan = pesanDatabaseAdmin($error);
+    }
+}
 ?>
+
 <!doctype html>
 <html lang="id">
 <head>
@@ -25,45 +125,54 @@ wajibLoginAdmin();
 <body>
 <?php require __DIR__ . '/../includes/admin-sidebar.php'; ?>
 <div id="main-content">
-  <div class="mb-4"><h2 class="fw-bold fs-3 mb-1">Tambah Obat</h2><p class="text-secondary mb-0">Lengkapi Informasi Obat Dibawah Ini</p></div>
+  <div class="mb-4"><h2 class="fw-bold fs-3 mb-1"><?= $id ? 'Edit Obat' : 'Tambah Obat' ?></h2><p class="text-secondary mb-0">Lengkapi Informasi Obat Dibawah Ini</p></div>
   <div class="card-custom">
-    <form id="obat-form" method="post" enctype="multipart/form-data">
-      <div class="row g-3">
-        <div class="col-md-6">
-          <label for="nama-obat" class="form-label small fw-semibold">Nama Obat</label>
-          <input id="nama-obat" name="nama_obat" type="text" class="form-control" placeholder="Masukkan nama obat." required>
-        </div>
-        <div class="col-md-6">
-          <label for="kategori-obat" class="form-label small fw-semibold">Kategori Obat</label>
-          <select id="kategori-obat" name="kategori_id" class="form-select" required>
-            <option value="">Pilih kategori obat.</option>
-          </select>
-        </div>
-        <div class="col-12">
-          <label for="image-upload" class="form-label small fw-semibold">Foto Produk Obat</label>
-          <input id="image-upload" name="gambar_obat" type="file" class="form-control" accept="image/jpeg,image/png,image/webp">
-        </div>
-        <div class="col-12">
-          <label for="deskripsi-obat" class="form-label small fw-semibold">Deskripsi Obat</label>
-          <textarea id="deskripsi-obat" name="deskripsi_singkat" class="form-control" rows="3" placeholder="Masukkan deskripsi obat"></textarea>
-        </div>
-        <div class="col-md-6"><label for="manfaat-obat" class="form-label small fw-semibold">Manfaat Obat</label><textarea id="manfaat-obat" name="manfaat_obat" class="form-control" rows="3" placeholder="Masukkan manfaat obat"></textarea></div>
-        <div class="col-md-6"><label for="aturan-pakai" class="form-label small fw-semibold">Aturan Pakai</label><textarea id="aturan-pakai" name="aturan_pakai" class="form-control" rows="3" placeholder="Masukkan aturan pakai obat"></textarea></div>
-        <div class="col-md-6"><label for="efek-samping" class="form-label small fw-semibold">Efek Samping Obat</label><textarea id="efek-samping" name="efek_samping" class="form-control" rows="3" placeholder="Masukkan efek samping obat"></textarea></div>
-        <div class="col-md-6"><label for="peringatan-obat" class="form-label small fw-semibold">Peringatan Obat</label><textarea id="peringatan-obat" name="peringatan_obat" class="form-control" rows="3" placeholder="Masukkan peringatan obat"></textarea></div>
-        <div class="col-12"><label for="peringatan-ibu-hamil" class="form-label small fw-semibold">Peringatan untuk Ibu Hamil</label><textarea id="peringatan-ibu-hamil" name="peringatan_ibu_hamil" class="form-control" rows="3" placeholder="Masukkan informasi atau peringatan penggunaan obat bagi ibu hamil."></textarea></div>
+    <?php tampilPesanAdmin($pesan); ?>
+<form method="post" enctype="multipart/form-data">
+  <?php tokenAdmin(); ?>
+
+  <div class="row g-3">
+    <div class="col-md-6">
+      <label for="nama_obat" class="form-label fw-semibold">Nama Obat</label>
+      <input id="nama_obat" name="nama_obat" type="text" class="form-control"
+             maxlength="150" required value="<?= h($data['nama_obat']) ?>">
+    </div>
+
+    <div class="col-md-6">
+      <?php pilihanKategoriAdmin($kategori, 'kategori_id', 'Kategori Obat', (int) $data['kategori_id']); ?>
+    </div>
+
+    <div class="col-12">
+      <label for="gambar_obat" class="form-label fw-semibold">Foto Produk Obat</label>
+      <?php fotoSaatIniAdmin($data, 'obat', 'gambar_obat'); ?>
+      <input id="gambar_obat" name="gambar_obat" type="file" class="form-control"
+             accept="image/jpeg,image/png,image/webp">
+    </div>
+
+    <?php foreach (array_slice($kolom, 1, null, true) as $nama => [$label, $maks, $baris, $wajib]): ?>
+      <div class="<?= in_array($nama, ['deskripsi_singkat', 'zat_aktif', 'peringatan_ibu_hamil'], true) ? 'col-12' : 'col-md-6' ?>">
+        <label for="<?= h($nama) ?>" class="form-label fw-semibold"><?= h($label) ?></label>
+        <?php if ($baris): ?>
+          <textarea id="<?= h($nama) ?>" name="<?= h($nama) ?>" class="form-control"
+                    rows="<?= $baris ?>" maxlength="<?= $maks ?>"
+                    <?= $wajib ? 'required' : '' ?>><?= h($data[$nama]) ?></textarea>
+        <?php else: ?>
+          <input id="<?= h($nama) ?>" name="<?= h($nama) ?>" type="text"
+                 class="form-control" maxlength="<?= $maks ?>"
+                 value="<?= h($data[$nama]) ?>" <?= $wajib ? 'required' : '' ?>>
+        <?php endif; ?>
       </div>
-      <div class="d-flex gap-2 mt-4"><a href="/KenalObat/admin/obat.php" class="btn btn-outline-secondary px-4">Batal</a><button type="submit" class="btn btn-teal px-4">Simpan Obat</button></div>
-    </form>
+    <?php endforeach; ?>
+  </div>
+
+  <div class="d-flex gap-2 mt-4">
+    <a href="obat.php" class="btn btn-outline-secondary px-4">Batal</a>
+    <button type="submit" class="btn btn-teal px-4">
+      <?= $id ? 'Simpan Perubahan' : 'Simpan Obat' ?>
+    </button>
+  </div>
+</form>
   </div>
 </div>
-<script src="/KenalObat/data/mockData.js"></script>
-<script>
-  const categorySelect = document.getElementById('kategori-obat');
-  (typeof MOCK_CATEGORIES !== 'undefined' ? MOCK_CATEGORIES : []).forEach(category => {
-    const option = new Option(category.nama_kategori, category.id);
-    categorySelect.add(option);
-  });
-</script>
 </body>
 </html>

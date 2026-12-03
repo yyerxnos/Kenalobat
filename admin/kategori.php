@@ -1,6 +1,10 @@
 <?php
-require_once __DIR__ . '/../includes/auth.php';
-wajibLoginAdmin();
+require_once __DIR__ . '/../includes/admin-crud.php';
+
+$pesan = hapusAdmin('kategori_obat', 'kategori.php');
+$daftar = $koneksi->query(
+    'SELECT id, nama_kategori FROM kategori_obat ORDER BY nama_kategori'
+)->fetch_all(MYSQLI_ASSOC);
 ?>
 <!doctype html>
 <html lang="id">
@@ -43,17 +47,25 @@ wajibLoginAdmin();
     <a href="/KenalObat/admin/tambah-kategori.php" class="btn btn-teal px-3 py-2"><i class="bi bi-plus me-1"></i>Tambah Kategori</a>
   </div>
 
+  <?php tampilPesanAdmin($pesan); ?>
+
   <div class="table-container p-3 mb-3">
     <table class="table mb-0">
       <thead>
         <tr><th>Nama Kategori</th><th>Aksi</th></tr>
       </thead>
       <tbody>
-        <tr><td>Demam</td><td><i class="bi bi-pencil text-primary me-2"></i><i class="bi bi-trash text-danger"></i></td></tr>
-        <tr><td>Alergi</td><td><i class="bi bi-pencil text-primary me-2"></i><i class="bi bi-trash text-danger"></i></td></tr>
-        <tr><td>Antibiotik</td><td><i class="bi bi-pencil text-primary me-2"></i><i class="bi bi-trash text-danger"></i></td></tr>
-        <tr><td>Diare</td><td><i class="bi bi-pencil text-primary me-2"></i><i class="bi bi-trash text-danger"></i></td></tr>
-      </tbody>
+  <?php foreach ($daftar as $baris): ?>
+    <tr>
+      <td><?= h($baris['nama_kategori']) ?></td>
+      <td><?php aksiAdmin('tambah-kategori.php', (int) $baris['id']); ?></td>
+    </tr>
+  <?php endforeach; ?>
+
+  <?php if (!$daftar): ?>
+    <tr><td colspan="2">Belum ada kategori.</td></tr>
+  <?php endif; ?>
+</tbody>
     </table>
     <div class="mt-3 text-secondary small">Menampilkan 1 - 4 dari 8 Kategori</div>
   </div>

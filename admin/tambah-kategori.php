@@ -1,6 +1,49 @@
 <?php
-require_once __DIR__ . '/../includes/auth.php';
-wajibLoginAdmin();
+require_once __DIR__ . '/../includes/admin-crud.php';
+
+$id = isset($_GET['id']) ? idAdmin(INPUT_GET) : 0;
+$nama = '';
+$pesan = '';
+
+if ($id) {
+    $kategori = dbAdmin(
+        'SELECT nama_kategori FROM kategori_obat WHERE id = ?', 'i', $id
+    )->get_result()->fetch_assoc();
+
+    if (!$kategori) {
+        http_response_code(404);
+        exit('Kategori tidak ditemukan.');
+    }
+
+    $nama = $kategori['nama_kategori'];
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    cekFormAdmin();
+    $nama = teksAdmin('nama_kategori');
+
+    if ($nama === '' || mb_strlen($nama) > 100) {
+        $pesan = 'Nama kategori wajib diisi dan maksimal 100 karakter.';
+    } else {
+        try {
+            if ($id) {
+                dbAdmin(
+                    'UPDATE kategori_obat SET nama_kategori = ? WHERE id = ?',
+                    'si', $nama, $id
+                );
+            } else {
+                dbAdmin(
+                    'INSERT INTO kategori_obat (nama_kategori, slug) VALUES (?, ?)',
+                    'ss', $nama, slugAdmin($nama)
+                );
+            }
+
+            kembaliAdmin('kategori.php');
+        } catch (mysqli_sql_exception $error) {
+            $pesan = pesanDatabaseAdmin($error);
+        }
+    }
+}
 ?>
 <!doctype html>
 <html lang="id">
@@ -33,21 +76,24 @@ wajibLoginAdmin();
 
 <div id="main-content">
   <div class="mb-4">
-    <h2 class="fw-bold fs-3 mb-1">Tambah Kategori</h2>
+    <h2 class="fw-bold fs-3 mb-1"><?= $id ? 'Edit Kategori' : 'Tambah Kategori' ?></h2>
     <p class="text-secondary mb-0">Lengkapi Informasi kategori di bawah ini</p>
   </div>
 
   <div class="card-custom">
-    <form>
-      <div class="mb-3">
-        <label class="form-label small fw-semibold">Nama Kategori</label>
-        <input type="text" class="form-control" placeholder="Masukkan nama Kategori">
-      </div>
-      <div class="d-flex gap-2">
-        <a href="/KenalObat/admin/kategori.php" class="btn btn-outline-secondary px-4">Batal</a>
-        <button type="submit" class="btn btn-teal px-4">Simpan Kategori</button>
-      </div>
-    </form>
+    <?php tampilPesanAdmin($pesan); ?>
+<form method="post">
+  <?php tokenAdmin(); ?>
+
+  <div class="mb-3">
+    <label for="nama-kategori" class="form-label">Nama Kategori</label>
+    <input id="nama-kategori" name="nama_kategori" type="text"
+           class="form-control" maxlength="100" required value="<?= h($nama) ?>">
+  </div>
+
+  <a href="kategori.php" class="btn btn-outline-secondary px-4">Batal</a>
+  <button type="submit" class="btn btn-teal px-4">Simpan Kategori</button>
+</form>
   </div>
 </div>
 

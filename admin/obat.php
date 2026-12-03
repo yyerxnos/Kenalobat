@@ -1,6 +1,18 @@
 <?php
-require_once __DIR__ . '/../includes/auth.php';
-wajibLoginAdmin();
+require_once __DIR__ . '/../includes/admin-crud.php';
+
+$pesan = hapusAdmin('obat', 'obat.php');
+$cari = trim((string) filter_input(INPUT_GET, 'q'));
+
+$daftar = dbAdmin(
+    "SELECT o.id, o.nama_obat, k.nama_kategori
+     FROM obat AS o
+     JOIN kategori_obat AS k ON k.id = o.kategori_id
+     WHERE o.nama_obat LIKE CONCAT('%', ?, '%')
+     ORDER BY o.nama_obat",
+    's',
+    $cari
+)->get_result()->fetch_all(MYSQLI_ASSOC);
 ?>
 
 <!doctype html>
@@ -44,18 +56,32 @@ wajibLoginAdmin();
     <a href="/KenalObat/admin/tambah-obat.php" class="btn btn-teal px-3 py-2"><i class="bi bi-plus me-1"></i>Tambah Obat</a>
   </div>
 
+  <?php tampilPesanAdmin($pesan); ?>
+
   <div class="table-container p-3 mb-3">
-    <input type="text" class="form-control mb-3" placeholder="Cari Nama Obat..." style="max-width: 300px;">
+   <form method="get" class="d-flex gap-2 mb-3">
+  <input type="search" name="q" class="form-control" style="max-width: 300px;"
+         placeholder="Cari nama obat" aria-label="Cari nama obat"
+         value="<?= h($cari) ?>">
+  <button type="submit" class="btn btn-outline-secondary">Cari</button>
+</form>
     <table class="table mb-0">
       <thead>
         <tr><th>Nama Obat</th><th>Kategori</th><th>Aksi</th></tr>
       </thead>
       <tbody>
-        <tr><td>Paracetamol</td><td>Demam</td><td><a href="/KenalObat/admin/edit-obat.php?id=1" class="text-primary me-2" aria-label="Edit Paracetamol"><i class="bi bi-pencil"></i></a><i class="bi bi-trash text-danger"></i></td></tr>
-                <tr><td>Cetirizine</td><td>Alergi</td><td><a href="/KenalObat/admin/edit-obat.php?id=3" class="text-primary me-2" aria-label="Edit Cetirizine"><i class="bi bi-pencil"></i></a><i class="bi bi-trash text-danger"></i></td></tr>
-                <tr><td>Amoxicillin</td><td>Antibiotik</td><td><a href="/KenalObat/admin/edit-obat.php?id=2" class="text-primary me-2" aria-label="Edit Amoxicillin"><i class="bi bi-pencil"></i></a><i class="bi bi-trash text-danger"></i></td></tr>
-                <tr><td>Oralit</td><td>Diare</td><td><a href="/KenalObat/admin/edit-obat.php?id=4" class="text-primary me-2" aria-label="Edit Oralit"><i class="bi bi-pencil"></i></a><i class="bi bi-trash text-danger"></i></td></tr>
-      </tbody>
+  <?php foreach ($daftar as $baris): ?>
+    <tr>
+      <td><?= h($baris['nama_obat']) ?></td>
+      <td><?= h($baris['nama_kategori']) ?></td>
+      <td><?php aksiAdmin('edit-obat.php', (int) $baris['id']); ?></td>
+    </tr>
+  <?php endforeach; ?>
+
+  <?php if (!$daftar): ?>
+    <tr><td colspan="3">Tidak ada obat yang ditampilkan.</td></tr>
+  <?php endif; ?>
+</tbody>
     </table>
     <div class="mt-3 text-secondary small">Menampilkan 1 - 4 dari 67 obat</div>
   </div>
