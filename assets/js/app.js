@@ -106,42 +106,45 @@ class AppController {
   // ---------------------------------------------------------------
   // 1. BERANDA
   // ---------------------------------------------------------------
-  static async initHome() {
+    static async initHome() {
     const categoryGrid = document.querySelector('#categoryGrid');
-    const medicineGrid = document.querySelector('#featuredMedicineGrid, #medicineGrid');
+    const medicineGrid = document.querySelector('#featuredMedicineGrid');
 
     if (categoryGrid) {
-      categoryGrid.innerHTML = UIComponents.renderCategorySkeleton(4);
+      categoryGrid.innerHTML = UIComponents.renderCategorySkeleton(CONFIG.HOME_CATEGORY_LIMIT);
       const res = await CategoryService.getAll();
+
       if (!res.success) {
         AppController.renderFailure(res, categoryGrid, () => AppController.initHome());
-      } else if (res.data.length === 0) {
+      } else if (!res.data.length) {
         categoryGrid.innerHTML = AppController.renderEmptyBlock('category');
       } else {
-        categoryGrid.innerHTML = res.data.map(category => UIComponents.renderCategoryCard(category)).join('');
+        categoryGrid.innerHTML = res.data
+          .slice(0, CONFIG.HOME_CATEGORY_LIMIT)
+          .map(item => UIComponents.renderCategoryCard(item))
+          .join('');
       }
     }
 
     if (medicineGrid) {
-      medicineGrid.innerHTML = UIComponents.renderSkeletonCards(CONFIG.HOME_FEATURED_LIMIT || 3);
-      const res = await MedicineService.getAll({ featured: true, limit: CONFIG.HOME_FEATURED_LIMIT || 3 });
+      medicineGrid.innerHTML = UIComponents.renderSkeletonCards(CONFIG.HOME_POPULAR_LIMIT);
+      const res = await MedicineService.getAll({
+        popular: true,
+        limit: CONFIG.HOME_POPULAR_LIMIT
+      });
+
       if (!res.success) {
         AppController.renderFailure(res, medicineGrid, () => AppController.initHome());
+      } else if (!res.data.length) {
+        medicineGrid.innerHTML = AppController.renderEmptyBlock('medicine');
       } else {
-        // Hanya obat dengan is_featured aktif; tidak ada fallback ke obat lain.
-        const featured = res.data.filter(item => item.is_featured === true || Number(item.is_featured) === 1 || item.is_featured === '1');
-        if (featured.length === 0) {
-          medicineGrid.innerHTML = AppController.renderEmptyBlock('featured');
-        } else {
-          medicineGrid.innerHTML = featured
-            .slice(0, CONFIG.HOME_FEATURED_LIMIT || 3)
-            .map(item => UIComponents.renderMedicineCard(item))
-            .join('');
-        }
+        medicineGrid.innerHTML = res.data
+          .slice(0, CONFIG.HOME_POPULAR_LIMIT)
+          .map(item => UIComponents.renderMedicineCard(item))
+          .join('');
       }
     }
   }
-
   // ---------------------------------------------------------------
   // 2. DAFTAR OBAT (+ pagination dari metadata API)
   // ---------------------------------------------------------------
@@ -263,7 +266,12 @@ class AppController {
         return;
       }
 
-      const meta = res.meta || { total: 0, page: 1, limit: CONFIG.PAGE_SIZE || 6, total_pages: 0 };
+      const meta = res.meta;
+
+      if (currentPage !== meta.page) {
+        currentPage = meta.page;
+        syncUrl();
+      }
 
       if (res.data.length === 0) {
         grid.innerHTML = '';
@@ -375,20 +383,30 @@ class AppController {
     const dosage = document.querySelector('.medicine-dosage strong');
     if (dosage) dosage.textContent = item.dosis_atau_kekuatan || '-';
 
-    const pregnancyWarning = document.querySelector('#pregnancyWarning');
-    const pregnancyText = item.peringatan_ibu_hamil || item.peringatan_untuk_ibu_hamil || '';
-    if (pregnancyWarning) {
-      pregnancyWarning.hidden = !String(pregnancyText).trim();
-      const paragraph = pregnancyWarning.querySelector('p');
-      if (paragraph) paragraph.textContent = pregnancyText;
+            const detailFields = {
+      detailDeskripsiObat: item.deskripsi_obat,
+      detailManfaatObat: item.manfaat_obat,
+      detailAturanPakai: item.aturan_pakai,
+      detailEfekSamping: item.efek_samping,
+      detailPeringatanObat: item.peringatan_obat
+    };
+
+    for (const [id, value] of Object.entries(detailFields)) {
+      const paragraph = document.getElementById(id);
+      if (paragraph) paragraph.textContent = value || '-';
     }
 
-    const detailParagraphs = document.querySelectorAll('.info-list article p');
-    if (detailParagraphs.length >= 4) {
-      detailParagraphs[0].textContent = item.manfaat_obat || '-';
-      detailParagraphs[1].textContent = item.aturan_pakai || '-';
-      detailParagraphs[2].textContent = item.efek_samping || '-';
-      detailParagraphs[3].textContent = item.peringatan_obat || '-';
+    const pregnancyWarning = document.getElementById('pregnancyWarning');
+
+    if (pregnancyWarning) {
+      const paragraph = pregnancyWarning.querySelector('p');
+      const specificWarning = String(item.peringatan_ibu_hamil ?? '').trim();
+
+      if (specificWarning && paragraph) {
+        paragraph.textContent = specificWarning;
+      }
+
+      pregnancyWarning.hidden = false;
     }
 
     // Mekanisme gambar Batch 4 dipertahankan: guard, resolve, fallback maksimum satu kali.

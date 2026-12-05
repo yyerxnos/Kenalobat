@@ -81,12 +81,19 @@ class UIComponents {
   }
 
   // Category card renderer; hanya ikon + nama kategori (tanpa jumlah obat).
-  static renderCategoryCard(item) {
+    static renderCategoryCard(item) {
     const icons = ['bi-capsule', 'bi-prescription2', 'bi-flower1', 'bi-droplet-half'];
     const icon = icons[Math.abs(Number(item.id) || 0) % icons.length];
-    const name = item.nama_kategori || 'Kategori obat';
-    const slug = item.slug || '';
-    return `<a class="category-item" href="${KO_ASSET_BASE_PATH}/pages/daftar-obat.php?category=${encodeURIComponent(slug)}"><i class="bi ${icon}" aria-hidden="true"></i><span>${name}</span></a>`;
+    const name = UIComponents.escapeHtml(item.nama_kategori || 'Kategori obat');
+    const slug = encodeURIComponent(item.slug || '');
+    const count = Number(item.total_obat) || 0;
+
+    return `
+      <a class="category-item" href="${KO_ASSET_BASE_PATH}/pages/daftar-obat.php?category=${slug}">
+        <i class="bi ${icon}" aria-hidden="true"></i>
+        <span>${name}</span>
+        <small>${count} obat</small>
+      </a>`;
   }
 
   // Pagination dinamis dari metadata server: { total, page, limit, total_pages }.
@@ -297,29 +304,35 @@ class UIComponents {
   }
 
   // Medicine Card UI Renderer
-  static renderMedicineCard(item) {
-    const hasImage = UIComponents.hasImageSource(item.gambar_obat);
-    const placeholder = `<div class="medicine-placeholder d-flex flex-column align-items-center justify-content-center text-muted h-100"${hasImage ? ' hidden' : ''}><i class="bi bi-capsule fs-2 mb-1"></i><span class="small">Gambar belum tersedia</span></div>`;
-    const visual = hasImage
-      ? `<img src="${UIComponents.resolveAssetUrl(item.gambar_obat)}" alt="Kemasan ${UIComponents.escapeHtml(item.nama_obat)}" loading="lazy">${placeholder}`
-      : placeholder;
+    static renderMedicineCard(item) {
+    const name = UIComponents.escapeHtml(item.nama_obat);
+    const category = UIComponents.escapeHtml(item.nama_kategori || 'Umum');
+    const description = UIComponents.escapeHtml(item.deskripsi_singkat || '');
+    const detailUrl = `${KO_ASSET_BASE_PATH}/pages/detail-obat.php?id=${encodeURIComponent(item.id)}`;
+
+    const image = UIComponents.hasImageSource(item.gambar_obat)
+      ? `<img src="${UIComponents.escapeHtml(UIComponents.resolveAssetUrl(item.gambar_obat))}"
+              alt="Kemasan ${name}" loading="lazy">`
+      : `<div class="medicine-placeholder">
+           <i class="bi bi-capsule" aria-hidden="true"></i>
+           <span>Gambar belum tersedia</span>
+         </div>`;
 
     return `
       <article class="medicine-card h-100 d-flex flex-column">
-        <div class="medicine-image" style="height: 160px; overflow: hidden; background: #f8fafc;">
-          ${visual}
+        <div class="medicine-image" style="height: 160px; overflow: hidden;">
+          ${image}
         </div>
         <div class="medicine-body p-3 d-flex flex-column flex-grow-1">
-          <span class="medicine-category badge bg-light text-teal mb-2 align-self-start border" style="color: var(--ko-primary);">${UIComponents.escapeHtml(item.nama_kategori || 'Umum')}</span>
-          <h3 class="fs-5 fw-bold mb-1" style="color: var(--ko-navy);">${UIComponents.escapeHtml(item.nama_obat)}</h3>
-          <p class="text-secondary small mb-3 flex-grow-1">${UIComponents.escapeHtml(item.deskripsi_singkat || '')}</p>
-          <a class="card-link mt-auto fw-semibold text-decoration-none" style="color: var(--ko-primary);" href="${KO_ASSET_BASE_PATH}/pages/detail-obat.php?id=${encodeURIComponent(item.id)}">
-            Lihat detail <i class="bi bi-arrow-right"></i>
+          <span class="medicine-category badge bg-light mb-2 align-self-start border">${category}</span>
+          <h3 class="fs-5 fw-bold mb-1">${name}</h3>
+          <p class="text-secondary small mb-3 flex-grow-1">${description}</p>
+          <a href="${detailUrl}" class="card-link mt-auto">
+            Lihat deskripsi <i class="bi bi-arrow-right" aria-hidden="true"></i>
           </a>
         </div>
       </article>`;
   }
-
   // Education Card UI Renderer
   static renderEducationCard(item) {
     const hasImage = UIComponents.hasImageSource(item.gambar_thumbnail);

@@ -5,7 +5,7 @@ $pesan = hapusAdmin('obat', 'obat.php');
 $cari = trim((string) filter_input(INPUT_GET, 'q'));
 
 $daftar = dbAdmin(
-    "SELECT o.id, o.nama_obat, k.nama_kategori
+    "SELECT o.id, o.nama_obat, k.nama_kategori, o.jumlah_dilihat
      FROM obat AS o
      JOIN kategori_obat AS k ON k.id = o.kategori_id
      WHERE o.nama_obat LIKE CONCAT('%', ?, '%')
@@ -66,13 +66,21 @@ $daftar = dbAdmin(
     <div class="admin-table-scroll">
     <table class="table mb-0">
       <thead>
-        <tr><th>Nama Obat</th><th>Kategori</th><th>Aksi</th></tr>
+        <tr>
+  <th>Nama Obat</th>
+  <th>Kategori</th>
+  <th class="text-end">Dilihat</th>
+  <th>Aksi</th>
+</tr>
       </thead>
       <tbody>
   <?php foreach ($daftar as $baris): ?>
     <tr>
       <td><?= h($baris['nama_obat']) ?></td>
       <td><?= h($baris['nama_kategori']) ?></td>
+      <td class="text-end">
+        <?= number_format((int) $baris['jumlah_dilihat'], 0, ',', '.') ?>
+      </td>
       <td><?php aksiAdmin('edit-obat.php', (int) $baris['id']); ?></td>
     </tr>
   <?php endforeach; ?>

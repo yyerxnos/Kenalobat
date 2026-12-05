@@ -50,7 +50,8 @@ const CONFIG = {
   PAGE_SIZE: 6,
 
   // Jumlah kartu Obat Populer di Beranda.
-  HOME_FEATURED_LIMIT: 3,
+  HOME_POPULAR_LIMIT: 4,
+  HOME_CATEGORY_LIMIT: 4,
 
   // Jumlah artikel per halaman pada halaman Edukasi.
   EDUCATION_PAGE_SIZE: 12

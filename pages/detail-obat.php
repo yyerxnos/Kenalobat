@@ -72,35 +72,42 @@
       </div>
     </aside>
 
-    <aside id="pregnancyWarning" class="important-note pregnancy-warning" aria-label="Peringatan untuk Ibu Hamil" hidden>
-      <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
-      <div>
-        <h2>Peringatan untuk Ibu Hamil</h2>
-        <p></p>
-      </div>
-    </aside>
 
     <section class="info-panel">
-      <h2>Informasi Lengkap Obat</h2>
-      <div class="info-list">
-        <article>
-          <h3>Manfaat Obat</h3>
-          <p>-</p>
-        </article>
-        <article>
-          <h3>Aturan Pakai</h3>
-          <p>-</p>
-        </article>
-        <article>
-          <h3>Efek Samping</h3>
-          <p>-</p>
-        </article>
-        <article>
-          <h3>Peringatan Obat</h3>
-          <p>-</p>
-        </article>
-      </div>
-    </section>
+  <h2>Informasi Lengkap Obat</h2>
+
+  <div class="info-list">
+    <article class="info-full">
+      <h3>Deskripsi Obat</h3>
+      <p id="detailDeskripsiObat">-</p>
+    </article>
+
+    <article>
+      <h3>Manfaat Obat</h3>
+      <p id="detailManfaatObat">-</p>
+    </article>
+
+    <article>
+      <h3>Aturan Pakai</h3>
+      <p id="detailAturanPakai">-</p>
+    </article>
+
+    <article>
+      <h3>Efek Samping</h3>
+      <p id="detailEfekSamping">-</p>
+    </article>
+
+    <article>
+      <h3>Peringatan Obat</h3>
+      <p id="detailPeringatanObat">-</p>
+    </article>
+
+    <article id="pregnancyWarning" class="info-full" hidden>
+      <h3>Peringatan untuk Ibu Hamil</h3>
+      <p>Jika sedang hamil atau merencanakan kehamilan, konsultasikan penggunaan obat ini dengan dokter atau apoteker. Konsultasikan dengan dokter sebelum menghentikan obat yang diresepkan.</p>
+    </article>
+  </div>
+</section>
 
     <p class="full-disclaimer">Website ini hanya bertujuan sebagai sarana informasi dan edukasi mengenai obat-obatan secara umum. Seluruh konten tidak dimaksudkan sebagai pengganti nasihat, diagnosis, atau pengobatan medis profesional. Selalu konsultasikan dengan dokter atau apoteker yang berwenang untuk setiap pertanyaan yang berkaitan dengan kondisi medis atau pengobatan Anda.</p>
   </main>

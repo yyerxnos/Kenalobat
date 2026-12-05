@@ -103,3 +103,12 @@
 .edu-card > .edu-card-placeholder[hidden],
 .featured-img-wrap > .featured-img-placeholder[hidden],
 .product-visual > .product-placeholder[hidden]{display:none!important}
+
+.info-list > .info-full {
+  grid-column: 1 / -1;
+}
+
+.info-list p {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}

@@ -7,7 +7,8 @@ $pesan = '';
 
 $kolom = [
     'nama_obat'            => ['Nama Obat', 150, 0, true],
-    'deskripsi_singkat'    => ['Deskripsi Obat', 500, 3, true],
+    'deskripsi_singkat'    => ['Deskripsi Singkat', 500, 2, true],
+    'deskripsi_obat'       => ['Deskripsi Obat', 15000, 4, true],
     'zat_aktif'            => ['Zat Aktif', 150, 0, false],
     'manfaat_obat'         => ['Manfaat Obat', 15000, 3, true],
     'aturan_pakai'         => ['Aturan Pakai', 15000, 3, true],
@@ -25,11 +26,12 @@ $data['kategori_id'] = 0;
 
 if ($id) {
     $data = dbAdmin(
-        'SELECT id, kategori_id, nama_obat, deskripsi_singkat, zat_aktif,
+                  'SELECT id, kategori_id, nama_obat, deskripsi_singkat, zat_aktif,
+                COALESCE(deskripsi_obat, deskripsi_singkat) AS deskripsi_obat,
                 manfaat_obat, aturan_pakai, efek_samping, peringatan_obat,
                 peringatan_ibu_hamil, gambar_obat,
                 foto_blob IS NOT NULL AS ada_foto
-         FROM obat WHERE id = ?',
+          FROM obat WHERE id = ?',
         'i',
         $id
     )->get_result()->fetch_assoc();
@@ -55,11 +57,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
 
-        $foto = uploadFotoAdmin('gambar_obat');
+                $foto = uploadFotoAdmin('gambar_obat');
+
         $nilai = [
             (int) $data['kategori_id'],
             $data['nama_obat'],
             $data['deskripsi_singkat'],
+            $data['deskripsi_obat'],
             $data['zat_aktif'],
             $data['manfaat_obat'],
             $data['aturan_pakai'],
@@ -68,31 +72,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $data['peringatan_ibu_hamil'],
             $foto,
         ];
-        $tipe = 'i' . str_repeat('s', 8) . 'b';
+
+        $tipe = 'i' . str_repeat('s', 9) . 'b';
 
         if ($id) {
             dbAdmin(
                 'UPDATE obat
-                 SET kategori_id = ?, nama_obat = ?, deskripsi_singkat = ?,
-                     zat_aktif = ?, manfaat_obat = ?, aturan_pakai = ?,
-                     efek_samping = ?, peringatan_obat = ?, peringatan_ibu_hamil = ?,
-                     foto_blob = COALESCE(?, foto_blob)
-                 WHERE id = ?',
+                  SET kategori_id = ?, nama_obat = ?, deskripsi_singkat = ?,
+                      deskripsi_obat = ?, zat_aktif = ?, manfaat_obat = ?,
+                      aturan_pakai = ?, efek_samping = ?, peringatan_obat = ?,
+                      peringatan_ibu_hamil = ?, foto_blob = COALESCE(?, foto_blob)
+                WHERE id = ?',
                 $tipe . 'i',
                 ...array_merge($nilai, [$id])
             );
         } else {
             dbAdmin(
                 "INSERT INTO obat
-                 (kategori_id, nama_obat, deskripsi_singkat, zat_aktif,
-                  dosis_atau_kekuatan, manfaat_obat, aturan_pakai, efek_samping,
-                  peringatan_obat, peringatan_ibu_hamil, foto_blob, slug)
-                 VALUES (?, ?, ?, ?, '', ?, ?, ?, ?, ?, ?, ?)",
+                  (kategori_id, nama_obat, deskripsi_singkat, deskripsi_obat,
+                  zat_aktif, dosis_atau_kekuatan, manfaat_obat, aturan_pakai,
+                  efek_samping, peringatan_obat, peringatan_ibu_hamil, foto_blob, slug)
+                  VALUES (?, ?, ?, ?, ?, '', ?, ?, ?, ?, ?, ?, ?)",
                 $tipe . 's',
                 ...array_merge($nilai, [slugAdmin($data['nama_obat'])])
             );
         }
-
         kembaliAdmin('obat.php');
     } catch (InvalidArgumentException $error) {
         $pesan = $error->getMessage();
@@ -155,7 +159,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </div>
 
     <?php foreach (array_slice($kolom, 1, null, true) as $nama => [$label, $maks, $baris, $wajib]): ?>
-      <div class="<?= in_array($nama, ['deskripsi_singkat', 'zat_aktif', 'peringatan_ibu_hamil'], true) ? 'col-12' : 'col-md-6' ?>">
+            <div class="<?= in_array($nama, ['deskripsi_singkat', 'deskripsi_obat', 'zat_aktif', 'peringatan_ibu_hamil'], true) ? 'col-12' : 'col-md-6' ?>">
         <label for="<?= h($nama) ?>" class="form-label fw-semibold"><?= h($label) ?></label>
         <?php if ($baris): ?>
           <textarea id="<?= h($nama) ?>" name="<?= h($nama) ?>" class="form-control"
@@ -164,7 +168,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <?php else: ?>
           <input id="<?= h($nama) ?>" name="<?= h($nama) ?>" type="text"
                  class="form-control" maxlength="<?= $maks ?>"
-                 value="<?= h($data[$nama]) ?>" <?= $wajib ? 'required' : '' ?>>
+                 value="<?= h($data[$nama] ?? '')?>" <?= $wajib ? 'required' : '' ?>>
         <?php endif; ?>
       </div>
     <?php endforeach; ?>

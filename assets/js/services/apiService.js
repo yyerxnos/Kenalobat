@@ -17,78 +17,63 @@ function koImageUrl(relativeField, jenis, id) {
   return `${KO_API_ROOT}/gambar/${jenis}/${encodeURIComponent(id)}`;
 }
 
+function koMedicineImage(item) {
+  if (Number(item.ada_foto) === 1) {
+    return `${KO_API_ROOT}/katalog.php?aksi=foto&id=${encodeURIComponent(item.id)}`;
+  }
+
+  return typeof item.gambar_obat === 'string' ? item.gambar_obat.trim() : '';
+}
 // -------------------------------------------------------------
 // Medicine Service
 // -------------------------------------------------------------
 class MedicineService {
   // params: { search, category (slug), page, limit, featured }
-  static async getAll(params = {}) {
-    const query = {};
+    static async getAll(params = {}) {
+    const query = { aksi: 'daftar' };
+
     if (params.search) query.q = params.search;
     if (params.category && params.category !== 'all') query.kategori = params.category;
     if (params.page) query.page = params.page;
     if (params.limit) query.limit = params.limit;
     if (params.featured) query.featured = 1;
+    if (params.popular) query.urut = 'populer';
 
-    const result = await DataRepository.list('/obat', { query });
+    const result = await DataRepository.list('/katalog.php', { query });
     if (!result.success) return result;
+
     return {
       ...result,
       data: result.data.map(item => ({
         ...item,
-        gambar_obat: koImageUrl(item.gambar_obat, 'obat', item.id)
+        gambar_obat: koMedicineImage(item)
       }))
     };
   }
 
   static async getById(id) {
-    const result = await DataRepository.item(`/obat/${encodeURIComponent(id)}`);
+    const query = new URLSearchParams({ aksi: 'detail', ref: id });
+    const result = await DataRepository.item(`/katalog.php?${query}`);
     if (!result.success) return result;
+
     return {
       ...result,
-      data: { ...result.data, gambar_obat: koImageUrl(result.data.gambar_obat, 'obat', result.data.id) }
+      data: {
+        ...result.data,
+        gambar_obat: koMedicineImage(result.data)
+      }
     };
   }
-
-  static async create(payload) {
-    return DataRepository.request('/obat', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    }).then(body => ({ success: true, data: body.data })).catch(err => DataRepository.failure(err));
-  }
-
-  static async update(id, payload) {
-    return DataRepository.request(`/obat/${encodeURIComponent(id)}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    }).then(body => ({ success: true, data: body.data })).catch(err => DataRepository.failure(err));
-  }
-
-  static async delete(id) {
-    return DataRepository.request(`/obat/${encodeURIComponent(id)}`, { method: 'DELETE' })
-      .then(() => ({ success: true }))
-      .catch(err => DataRepository.failure(err));
-  }
 }
-
 // -------------------------------------------------------------
 // Category Service
 // -------------------------------------------------------------
 class CategoryService {
   static async getAll() {
-    const result = await DataRepository.list('/kategori', { requireMeta: false });
-    if (!result.success) return result;
-    // Halaman publik hanya memakai id, nama_kategori, slug. Jumlah obat tidak ditampilkan.
-    return {
-      ...result,
-      data: result.data.map(item => ({
-        id: item.id,
-        nama_kategori: item.nama_kategori,
-        slug: item.slug || String(item.nama_kategori || '').toLowerCase().replace(/\s+/g, '-')
-      }))
-    };
+    return DataRepository.list('/katalog.php', {
+      query: { aksi: 'kategori' },
+      requireMeta: false
+    });
   }
 
   static async create(payload) {
@@ -96,12 +81,14 @@ class CategoryService {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
-    }).then(body => ({ success: true, data: body.data })).catch(err => DataRepository.failure(err));
+    }).then(body => ({ success: true, data: body.data }))
+      .catch(err => DataRepository.failure(err));
   }
 
   static async delete(id) {
-    return DataRepository.request(`/kategori/${encodeURIComponent(id)}`, { method: 'DELETE' })
-      .then(() => ({ success: true }))
+    return DataRepository.request(`/kategori/${encodeURIComponent(id)}`, {
+      method: 'DELETE'
+    }).then(() => ({ success: true }))
       .catch(err => DataRepository.failure(err));
   }
 }
