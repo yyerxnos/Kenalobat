@@ -49,104 +49,32 @@
       <p>Temukan informasi obat berdasarkan nama atau kategori untuk membantu mengenali kegunaan dan penggunaannya.</p>
       
       <div class="catalog-tools">
-        <div class="search-wrap">
-          <i class="bi bi-search" aria-hidden="true"></i>
-          <input id="searchMedicine" type="search" class="form-control" placeholder="Cari Nama Obat..." aria-label="Cari nama obat">
-        </div>
-        <div class="category-wrap">
-          <label for="categoryFilter">Kategori obat</label>
-          <div class="select-box">
-            <select id="categoryFilter" class="form-select">
-              <option value="all">Pilih kategori obat</option>
-              <option value="analgesik">Analgesik</option>
-              <option value="antihistamin">Antihistamin</option>
-              <option value="antibiotik">Antibiotik</option>
-              <option value="rehidrasi">Rehidrasi</option>
-            </select>
+        <div class="catalog-search-row">
+          <div class="search-wrap">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <input id="searchMedicine" type="search" class="form-control" placeholder="Cari Nama Obat..." aria-label="Cari nama obat">
+          </div>
+          <div class="filter-control">
+            <button id="filterToggle" class="filter-toggle" type="button" aria-label="Buka filter kategori" aria-controls="categoryFilterPanel" aria-expanded="false">
+              <i class="bi bi-sliders2" aria-hidden="true"></i>
+              <span>Filter</span>
+            </button>
+            <div id="categoryFilterPanel" class="category-filter-panel" role="menu" aria-labelledby="filterToggle" hidden>
+              <p class="filter-panel-title">Kategori obat</p>
+              <div id="categoryFilterOptions" class="category-filter-options" role="group" aria-label="Pilihan kategori"></div>
+            </div>
           </div>
         </div>
+        <div id="activeCategory" class="active-category" hidden aria-live="polite"></div>
       </div>
     </section>
 
     <section class="container page-shell">
-      <div id="medicineGrid" class="medicine-grid">
-        <!-- Paracetamol -->
-        <article class="medicine-card">
-          <div class="medicine-image">
-            <img src="/KenalObat/assets/obat/paracetamol.png" alt="Paracetamol" loading="lazy">
-          </div>
-          <div class="medicine-body">
-            <span class="medicine-category">ANALGESIK</span>
-            <h2>Paracetamol</h2>
-            <p>Meredakan demam dan nyeri ringan.</p>
-            <a href="/KenalObat/pages/detail-obat.php?medicine=Paracetamol" class="card-link">
-              Lihat detail <i class="bi bi-arrow-right"></i>
-            </a>
-          </div>
-        </article>
+      <div id="medicineGrid" class="medicine-grid" aria-live="polite"></div>
 
-        <!-- Amoxicillin -->
-        <article class="medicine-card">
-          <div class="medicine-image">
-            <img src="/KenalObat/assets/obat/amoxcillin.jpg" alt="Amoxicillin" loading="lazy">
-          </div>
-          <div class="medicine-body">
-            <span class="medicine-category">ANTIBIOTIK</span>
-            <h2>Amoxicillin</h2>
-            <p>Antibiotik untuk infeksi bakteri tertentu.</p>
-            <a href="/KenalObat/pages/detail-obat.php?medicine=Amoxicillin" class="card-link">
-              Lihat detail <i class="bi bi-arrow-right"></i>
-            </a>
-          </div>
-        </article>
+      <div id="emptyState" class="empty-state d-none" role="status"></div>
 
-        <!-- Cetirizine -->
-        <article class="medicine-card">
-          <div class="medicine-image">
-            <img src="/KenalObat/assets/obat/cetirezine.jpg" alt="Cetirizine" loading="lazy">
-          </div>
-          <div class="medicine-body">
-            <span class="medicine-category">ANTIHISTAMIN</span>
-            <h2>Cetirizine</h2>
-            <p>Membantu meredakan gejala alergi.</p>
-            <a href="/KenalObat/pages/detail-obat.php?medicine=Cetirizine" class="card-link">
-              Lihat detail <i class="bi bi-arrow-right"></i>
-            </a>
-          </div>
-        </article>
-
-        <!-- Oralit -->
-        <article class="medicine-card">
-          <div class="medicine-image">
-            <img src="/KenalObat/assets/obat/oralit.jpg" alt="Oralit" loading="lazy">
-          </div>
-          <div class="medicine-body">
-            <span class="medicine-category">REHIDRASI</span>
-            <h2>Oralit</h2>
-            <p>Mengganti cairan dan elektrolit tubuh.</p>
-            <a href="/KenalObat/pages/detail-obat.php?medicine=Oralit" class="card-link">
-              Lihat detail <i class="bi bi-arrow-right"></i>
-            </a>
-          </div>
-        </article>
-      </div>
-
-      <div id="emptyState" class="empty-state d-none">
-        <i class="bi bi-search"></i>
-        <h2>Obat tidak ditemukan</h2>
-        <p>Coba gunakan nama atau kategori lain.</p>
-      </div>
-
-      <nav class="pagination-wrap" aria-label="Pagination daftar obat">
-        <button class="page-control" type="button" aria-label="Halaman sebelumnya" disabled>
-          <i class="bi bi-chevron-left"></i>
-        </button>
-        <button class="page-control active" type="button">1</button>
-        <button class="page-control" type="button">2</button>
-        <button class="page-control" type="button" aria-label="Halaman berikutnya">
-          <i class="bi bi-chevron-right"></i>
-        </button>
-      </nav>
+      <nav class="pagination-wrap" aria-label="Pagination daftar obat" hidden></nav>
     </section>
   </main>
 
@@ -155,12 +83,11 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="<?= versioned_asset_url('assets/js/script.js') ?>"></script>
   <script src="/KenalObat/assets/js/animasi.js"></script>
-  <!-- Data Architecture Scripts -->
-  <script src="/KenalObat/assets/js/config/config.js"></script>
-  <script src="/KenalObat/data/mockData.js"></script>
-  <script src="/KenalObat/assets/js/repositories/dataRepository.js"></script>
-  <script src="/KenalObat/assets/js/services/apiService.js"></script>
-  <script src="/KenalObat/assets/js/components/uiComponents.js"></script>
-  <script src="/KenalObat/assets/js/app.js"></script>
+    <!-- Data pipeline: konfigurasi -> repository (REST API) -> service -> renderer -> controller -->
+    <script src="<?= versioned_asset_url('assets/js/config/config.js') ?>"></script>
+    <script src="<?= versioned_asset_url('assets/js/repositories/dataRepository.js') ?>"></script>
+    <script src="<?= versioned_asset_url('assets/js/services/apiService.js') ?>"></script>
+    <script src="<?= versioned_asset_url('assets/js/components/uiComponents.js') ?>"></script>
+    <script src="<?= versioned_asset_url('assets/js/app.js') ?>"></script>
 </body>
 </html>

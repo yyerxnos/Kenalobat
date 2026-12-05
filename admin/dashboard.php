@@ -16,6 +16,8 @@ $total = $koneksi->query(
   <title>Dashboard Admin — KenalObat</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+
   <style>
     :root {
       --ko-primary: #14B8A6;
@@ -26,11 +28,9 @@ $total = $koneksi->query(
       --ko-bg: #F4F8FA;
     }
     body { background: var(--ko-bg); font-family: 'Inter', sans-serif; color: var(--ko-navy); }
-    #sidebar { width: 250px; background: white; min-height: 100vh; position: fixed; border-right: 1px solid var(--ko-border); padding: 1.5rem 1rem; }
     .nav-link { color: var(--ko-secondary); font-weight: 500; border-radius: 10px; padding: 0.6rem 1rem; margin-bottom: 0.2rem; }
     .nav-link:hover { background: #f8fafc; color: var(--ko-navy); }
     .nav-link.active { background: #E7F4F3; color: var(--ko-primary); font-weight: 600; }
-    #main-content { margin-left: 250px; padding: 2rem; }
     .stat-card { background: white; border: 1px solid var(--ko-border); border-radius: 12px; padding: 1.25rem; }
     .stat-icon { width: 42px; height: 42px; background: #E7F4F3; color: var(--ko-primary); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
     .card-custom { background: white; border: 1px solid var(--ko-border); border-radius: 12px; padding: 1.5rem; }
@@ -91,45 +91,18 @@ $total = $koneksi->query(
             <option>6 Bulan Terakhir</option>
           </select>
         </div>
-        <!-- Mock CSS Bar Chart -->
-        <div class="d-flex align-items-end justify-content-between pt-4 pb-2 px-3" style="height: 200px; border-bottom: 1px solid var(--ko-border);">
-          <div class="d-flex flex-column align-items-center flex-grow-1"><div style="height: 60px; width: 30px; background: var(--ko-primary); border-radius: 4px 4px 0 0;"></div><span class="small text-secondary mt-2">Jul</span></div>
-          <div class="d-flex flex-column align-items-center flex-grow-1"><div style="height: 90px; width: 30px; background: var(--ko-primary); border-radius: 4px 4px 0 0;"></div><span class="small text-secondary mt-2">Agu</span></div>
-          <div class="d-flex flex-column align-items-center flex-grow-1"><div style="height: 120px; width: 30px; background: var(--ko-primary); border-radius: 4px 4px 0 0;"></div><span class="small text-secondary mt-2">Sep</span></div>
-          <div class="d-flex flex-column align-items-center flex-grow-1"><div style="height: 140px; width: 30px; background: var(--ko-primary); border-radius: 4px 4px 0 0;"></div><span class="small text-secondary mt-2">Okt</span></div>
-          <div class="d-flex flex-column align-items-center flex-grow-1"><div style="height: 160px; width: 30px; background: var(--ko-primary); border-radius: 4px 4px 0 0;"></div><span class="small text-secondary mt-2">Nov</span></div>
-          <div class="d-flex flex-column align-items-center flex-grow-1"><div style="height: 180px; width: 30px; background: var(--ko-primary); border-radius: 4px 4px 0 0;"></div><span class="small text-secondary mt-2">Des</span></div>
+        <div class="admin-empty-state" role="status">
+          <i class="bi bi-bar-chart-line fs-2 d-block mb-2" aria-hidden="true"></i>
+          Data grafik belum tersedia dari Backend.
         </div>
       </div>
     </div>
     <div class="col-md-5">
       <div class="card-custom h-100">
         <h5 class="fw-bold mb-3 fs-6">Aktivitas Terbaru</h5>
-        <div class="d-flex flex-column gap-3">
-          <div class="d-flex gap-3">
-            <div class="stat-icon flex-shrink-0" style="width:36px; height:36px; font-size:1rem;"><i class="bi bi-plus-lg"></i></div>
-            <div>
-              <div class="fw-semibold small">Obat baru ditambahkan</div>
-              <div class="text-secondary extra-small" style="font-size: 0.8rem;">Paracetamol ditambahkan ke daftar obat.</div>
-              <div class="text-muted extra-small" style="font-size: 0.75rem;">10 menit lalu</div>
-            </div>
-          </div>
-          <div class="d-flex gap-3">
-            <div class="stat-icon flex-shrink-0" style="width:36px; height:36px; font-size:1rem;"><i class="bi bi-pencil"></i></div>
-            <div>
-              <div class="fw-semibold small">Kategori diperbarui</div>
-              <div class="text-secondary extra-small" style="font-size: 0.8rem;">Kategori Demam berhasil diperbarui.</div>
-              <div class="text-muted extra-small" style="font-size: 0.75rem;">1 jam lalu</div>
-            </div>
-          </div>
-          <div class="d-flex gap-3">
-            <div class="stat-icon flex-shrink-0" style="width:36px; height:36px; font-size:1rem;"><i class="bi bi-file-earmark-text"></i></div>
-            <div>
-              <div class="fw-semibold small">Artikel edukasi ditambahkan</div>
-              <div class="text-secondary extra-small" style="font-size: 0.8rem;">Artikel baru berhasil diterbitkan.</div>
-              <div class="text-muted extra-small" style="font-size: 0.75rem;">3 jam lalu</div>
-            </div>
-          </div>
+        <div class="admin-empty-state" role="status">
+          <i class="bi bi-clock-history fs-2 d-block mb-2" aria-hidden="true"></i>
+          Aktivitas terbaru belum tersedia dari Backend.
         </div>
       </div>
     </div>

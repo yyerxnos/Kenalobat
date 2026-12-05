@@ -4,8 +4,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Informasi edukatif Paracetamol — KenalObat.">
-  <title>Paracetamol — KenalObat</title>
+  <meta name="description" content="Informasi edukatif obat — KenalObat.">
+  <title>Detail Obat — KenalObat</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
@@ -46,43 +46,21 @@
     <nav class="breadcrumb small-breadcrumb" aria-label="breadcrumb">
       <a href="/KenalObat/pages/daftar-obat.php">Daftar Obat</a>
       <i class="bi bi-chevron-right" aria-hidden="true"></i>
-      <span aria-current="page">Paracetamol</span>
+      <span aria-current="page">Memuat obat...</span>
     </nav>
 
     <section class="detail-hero">
       <div class="product-visual">
-        <img src="/KenalObat/assets/obat/paracetamol.png" alt="Kemasan Paracetamol" width="332" height="220">
+        <div class="product-placeholder d-flex flex-column align-items-center justify-content-center h-100" role="status"><i class="bi bi-hourglass-split fs-1 text-muted"></i><span>Memuat data obat...</span></div>
       </div>
       <div class="detail-summary">
-        <span class="category-pill">Analgesik</span>
-        <h1>Paracetamol</h1>
-        <p>Paracetamol merupakan obat yang digunakan untuk membantu menurunkan demam dan meredakan nyeri ringan hingga sedang.</p>
+        <span class="category-pill">Memuat...</span>
+        <h1>Memuat obat...</h1>
+        <p>Informasi obat sedang dimuat.</p>
         <div class="active-substance">
           <span>Zat aktif</span>
-          <strong>Paracetamol 500 mg</strong>
+          <strong>-</strong>
         </div>
-      </div>
-    </section>
-
-    <section class="info-panel">
-      <h2>Informasi Lengkap Obat</h2>
-      <div class="info-list">
-        <article>
-          <h3>Manfaat Obat</h3>
-          <p>Membantu menurunkan demam dan meredakan nyeri ringan hingga sedang.</p>
-        </article>
-        <article>
-          <h3>Aturan Pakai</h3>
-          <p>Gunakan sesuai petunjuk pada kemasan atau anjuran tenaga kesehatan.</p>
-        </article>
-        <article>
-          <h3>Efek Samping</h3>
-          <p>Penggunaan berlebihan dapat meningkatkan risiko gangguan hati.</p>
-        </article>
-        <article>
-          <h3>Peringatan Obat</h3>
-          <p>Jangan melebihi dosis dan perhatikan obat lain yang mengandung Paracetamol.</p>
-        </article>
       </div>
     </section>
 
@@ -94,6 +72,36 @@
       </div>
     </aside>
 
+    <aside id="pregnancyWarning" class="important-note pregnancy-warning" aria-label="Peringatan untuk Ibu Hamil" hidden>
+      <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+      <div>
+        <h2>Peringatan untuk Ibu Hamil</h2>
+        <p></p>
+      </div>
+    </aside>
+
+    <section class="info-panel">
+      <h2>Informasi Lengkap Obat</h2>
+      <div class="info-list">
+        <article>
+          <h3>Manfaat Obat</h3>
+          <p>-</p>
+        </article>
+        <article>
+          <h3>Aturan Pakai</h3>
+          <p>-</p>
+        </article>
+        <article>
+          <h3>Efek Samping</h3>
+          <p>-</p>
+        </article>
+        <article>
+          <h3>Peringatan Obat</h3>
+          <p>-</p>
+        </article>
+      </div>
+    </section>
+
     <p class="full-disclaimer">Website ini hanya bertujuan sebagai sarana informasi dan edukasi mengenai obat-obatan secara umum. Seluruh konten tidak dimaksudkan sebagai pengganti nasihat, diagnosis, atau pengobatan medis profesional. Selalu konsultasikan dengan dokter atau apoteker yang berwenang untuk setiap pertanyaan yang berkaitan dengan kondisi medis atau pengobatan Anda.</p>
   </main>
 
@@ -102,12 +110,11 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="<?= versioned_asset_url('assets/js/script.js') ?>"></script>
   <script src="/KenalObat/assets/js/animasi.js"></script>
-  <!-- Data Architecture Scripts -->
-  <script src="/KenalObat/assets/js/config/config.js"></script>
-  <script src="/KenalObat/data/mockData.js"></script>
-  <script src="/KenalObat/assets/js/repositories/dataRepository.js"></script>
-  <script src="/KenalObat/assets/js/services/apiService.js"></script>
-  <script src="/KenalObat/assets/js/components/uiComponents.js"></script>
-  <script src="/KenalObat/assets/js/app.js"></script>
+    <!-- Data pipeline: konfigurasi -> repository (REST API) -> service -> renderer -> controller -->
+    <script src="<?= versioned_asset_url('assets/js/config/config.js') ?>"></script>
+    <script src="<?= versioned_asset_url('assets/js/repositories/dataRepository.js') ?>"></script>
+    <script src="<?= versioned_asset_url('assets/js/services/apiService.js') ?>"></script>
+    <script src="<?= versioned_asset_url('assets/js/components/uiComponents.js') ?>"></script>
+    <script src="<?= versioned_asset_url('assets/js/app.js') ?>"></script>
 </body>
 </html>

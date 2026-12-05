@@ -1,4 +1,7 @@
-// KenalObat Frontend App Controller - Connects Repository/Services with Public and Admin UI
+// KenalObat Frontend App Controller.
+// Satu sumber data (REST API lewat Service -> DataRepository) dan satu renderer (UIComponents).
+// Halaman publik tidak dapat jatuh ke data contoh: kegagalan selalu jadi error state,
+// data kosong selalu jadi empty state, ID tidak ditemukan selalu jadi not-found state.
 
 class AppController {
   static init() {
@@ -20,26 +23,8 @@ class AppController {
         case 'edukasi':
           AppController.initEducation();
           break;
-        case 'admin-dashboard':
-          AppController.initAdminDashboard();
-          break;
-        case 'admin-kelola-obat':
-          AppController.initAdminKelolaObat();
-          break;
-        case 'admin-tambah-obat':
-          AppController.initAdminFormObat();
-          break;
-        case 'admin-kelola-kategori':
-          AppController.initAdminKelolaKategori();
-          break;
-        case 'admin-tambah-kategori':
-          AppController.initAdminFormKategori();
-          break;
-        case 'admin-kelola-edukasi':
-          AppController.initAdminKelolaEdukasi();
-          break;
-        case 'admin-tambah-edukasi':
-          AppController.initAdminFormEdukasi();
+        case 'detail-edukasi':
+          AppController.initEducationDetail();
           break;
         default:
           break;
@@ -49,11 +34,55 @@ class AppController {
 
   static getCurrentPage() {
     const path = window.location.pathname.split('/').pop();
-    if (!path || path === '' || path === 'index.html') return 'index';
-    return path.replace('.html', '');
+    if (!path || path === '' || path === 'index.html' || path === 'index.php') return 'index';
+    return path.replace(/\.(html|php)$/, '');
   }
 
-  // Navigation and Sidebar Logic
+  // ---------------------------------------------------------------
+  // Helper state
+  // ---------------------------------------------------------------
+
+  // Empty state untuk daftar kosong (HTTP 200 + data []).
+  static emptyMessage(kind, context) {
+    const messages = {
+      category: ['Belum ada kategori', 'Kategori obat akan tampil setelah ditambahkan melalui Dashboard Admin.'],
+      medicine: ['Belum ada obat', 'Data obat akan tampil setelah ditambahkan melalui Dashboard Admin.'],
+      featured: ['Belum ada obat pilihan', 'Obat pilihan akan tampil setelah ditandai sebagai unggulan melalui Dashboard Admin.'],
+      education: ['Belum ada artikel edukasi', 'Artikel akan tampil setelah diterbitkan melalui Dashboard Admin.'],
+      search: ['Tidak ada hasil', 'Coba kata kunci lain atau pilih kategori berbeda.']
+    };
+    if (context === 'search' && (kind === 'medicine' || kind === 'education')) return messages.search;
+    return messages[kind] || ['Belum ada data', 'Data belum tersedia.'];
+  }
+
+  // Empty state yang selalu memenuhi lebar grid induk.
+  static renderEmptyBlock(kind, context) {
+    return `<div class="empty-block" style="grid-column:1/-1;flex:1 1 100%;width:100%;">${UIComponents.renderEmptyState(...AppController.emptyMessage(kind, context))}</div>`;
+  }
+
+  // Error state dari kegagalan request (network/http/contract). Tidak pernah berupa data contoh.
+  static renderFailure(result, container, retry) {
+    if (!container) return;
+    const kind = result && result.error ? result.error.kind : 'contract';
+    const title = kind === 'contract'
+      ? 'Data dari server tidak dapat digunakan'
+      : 'Data belum dapat dimuat';
+    const button = `<button type="button" class="btn btn-sm btn-outline-danger" data-retry="1">Coba Lagi</button>`;
+    container.innerHTML = `
+      <div class="alert alert-danger d-flex align-items-center justify-content-between my-3 rounded-3 shadow-sm w-100" role="alert" style="grid-column: 1 / -1;">
+        <div class="d-flex align-items-center gap-2">
+          <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+          <div><strong>${title}.</strong> Silakan coba lagi beberapa saat lagi.</div>
+        </div>
+        ${button}
+      </div>`;
+    const retryButton = container.querySelector('[data-retry]');
+    if (retryButton && typeof retry === 'function') retryButton.addEventListener('click', () => retry());
+  }
+
+  // ---------------------------------------------------------------
+  // Navigasi sidebar (perilaku lama dipertahankan)
+  // ---------------------------------------------------------------
   static initSidebarNavigation() {
     const drawer = document.querySelector('#siteMenu');
     if (!drawer) return;
@@ -74,509 +103,561 @@ class AppController {
     drawer.classList.add('fallback-drawer');
   }
 
-  // 1. BERANDA (index.html)
+  // ---------------------------------------------------------------
+  // 1. BERANDA
+  // ---------------------------------------------------------------
   static async initHome() {
+    const categoryGrid = document.querySelector('#categoryGrid');
     const medicineGrid = document.querySelector('#featuredMedicineGrid, #medicineGrid');
-    const articleContainer = document.querySelector('#homeEducationGrid');
+
+    if (categoryGrid) {
+      categoryGrid.innerHTML = UIComponents.renderCategorySkeleton(4);
+      const res = await CategoryService.getAll();
+      if (!res.success) {
+        AppController.renderFailure(res, categoryGrid, () => AppController.initHome());
+      } else if (res.data.length === 0) {
+        categoryGrid.innerHTML = AppController.renderEmptyBlock('category');
+      } else {
+        categoryGrid.innerHTML = res.data.map(category => UIComponents.renderCategoryCard(category)).join('');
+      }
+    }
 
     if (medicineGrid) {
-      medicineGrid.innerHTML = UIComponents.renderSkeletonCards(3);
-      try {
-        const res = await MedicineService.getAll({ featured: true });
-        if (res.success && res.data.length > 0) {
-          medicineGrid.innerHTML = res.data.slice(0, 3).map(item => UIComponents.renderMedicineCard(item)).join('');
+      medicineGrid.innerHTML = UIComponents.renderSkeletonCards(CONFIG.HOME_FEATURED_LIMIT || 3);
+      const res = await MedicineService.getAll({ featured: true, limit: CONFIG.HOME_FEATURED_LIMIT || 3 });
+      if (!res.success) {
+        AppController.renderFailure(res, medicineGrid, () => AppController.initHome());
+      } else {
+        // Hanya obat dengan is_featured aktif; tidak ada fallback ke obat lain.
+        const featured = res.data.filter(item => item.is_featured === true || Number(item.is_featured) === 1 || item.is_featured === '1');
+        if (featured.length === 0) {
+          medicineGrid.innerHTML = AppController.renderEmptyBlock('featured');
         } else {
-          medicineGrid.innerHTML = UIComponents.renderEmptyState('Belum ada obat pilihan', 'Data obat akan muncul setelah ditambahkan.');
+          medicineGrid.innerHTML = featured
+            .slice(0, CONFIG.HOME_FEATURED_LIMIT || 3)
+            .map(item => UIComponents.renderMedicineCard(item))
+            .join('');
         }
-      } catch (err) {
-        medicineGrid.innerHTML = UIComponents.renderErrorState('Gagal memuat obat pilihan.', 'AppController.initHome');
-      }
-    }
-
-    if (articleContainer) {
-      try {
-        const res = await EducationService.getAll();
-        if (res.success && res.data.length > 0) {
-          articleContainer.innerHTML = res.data.slice(0, 3).map(item => UIComponents.renderEducationCard(item)).join('');
-        }
-      } catch (err) {
-        console.warn('Gagal memuat artikel beranda', err);
       }
     }
   }
 
-  // 2. DAFTAR OBAT (daftar-obat.html)
+  // ---------------------------------------------------------------
+  // 2. DAFTAR OBAT (+ pagination dari metadata API)
+  // ---------------------------------------------------------------
   static async initCatalog() {
     const grid = document.querySelector('#medicineGrid');
-    if (!grid) return;
+    if (!grid || grid.dataset.catalogInitialized === 'true') return;
+    grid.dataset.catalogInitialized = 'true';
 
     const searchInput = document.querySelector('#searchMedicine');
-    const filterSelect = document.querySelector('#categoryFilter');
     const emptyState = document.querySelector('#emptyState');
-    const pagination = document.querySelector('.pagination-wrap');
-
-    // Populate Dynamic Category Filter
-    if (filterSelect) {
-      try {
-        const catRes = await CategoryService.getAll();
-        if (catRes.success) {
-          const currentVal = filterSelect.value || 'all';
-          filterSelect.innerHTML = '<option value="all">Semua Kategori</option>' + 
-            catRes.data.map(c => `<option value="${c.id}">${c.nama_kategori}</option>`).join('');
-          filterSelect.value = currentVal;
-        }
-      } catch (e) {
-        console.warn('Gagal memuat filter kategori', e);
-      }
-    }
-
-    const pageSize = 6;
-    let currentPage = 1;
+    const activeCategory = document.querySelector('#activeCategory');
+    const filterToggle = document.querySelector('#filterToggle');
+    const filterPanel = document.querySelector('#categoryFilterPanel');
+    const filterOptions = document.querySelector('#categoryFilterOptions');
 
     const params = new URLSearchParams(window.location.search);
+    let category = (params.get('category') || 'all').trim().toLowerCase();
+    let currentPage = Math.max(1, Number(params.get('page')) || 1);
+    let categories = [];
+
     if (searchInput && params.has('q')) searchInput.value = params.get('q');
-    if (filterSelect && params.has('category')) filterSelect.value = params.get('category');
 
-    const render = async () => {
-      grid.innerHTML = UIComponents.renderSkeletonCards(4);
-      if (emptyState) emptyState.classList.add('d-none');
-
-      const q = (searchInput?.value || '').trim();
-      const cat = filterSelect?.value || 'all';
-
-      try {
-        const res = await MedicineService.getAll({ search: q, category: cat });
-        if (!res.success || res.data.length === 0) {
-          grid.innerHTML = '';
-          if (emptyState) {
-            emptyState.classList.remove('d-none');
-            emptyState.innerHTML = UIComponents.renderEmptyState('Obat Tidak Ditemukan', 'Coba kata kunci lain atau pilih kategori berbeda.');
-          }
-          if (pagination) pagination.hidden = true;
-          return;
-        }
-
-        if (emptyState) emptyState.classList.add('d-none');
-
-        const totalPages = Math.ceil(res.data.length / pageSize);
-        currentPage = Math.min(currentPage, totalPages);
-        const start = (currentPage - 1) * pageSize;
-        const pageItems = res.data.slice(start, start + pageSize);
-
-        grid.innerHTML = pageItems.map(item => UIComponents.renderMedicineCard(item)).join('');
-
-        // Pagination setup if present
-        if (pagination) {
-          pagination.hidden = res.data.length <= pageSize;
-        }
-      } catch (err) {
-        grid.innerHTML = UIComponents.renderErrorState('Gagal memuat katalog obat.', 'AppController.initCatalog');
-      }
+    const escapeHtml = value => UIComponents.escapeHtml(value);
+    const syncUrl = ({ push = false } = {}) => {
+      const nextParams = new URLSearchParams(window.location.search);
+      const query = (searchInput?.value || '').trim();
+      if (query) nextParams.set('q', query); else nextParams.delete('q');
+      if (category && category !== 'all') nextParams.set('category', category); else nextParams.delete('category');
+      if (currentPage > 1) nextParams.set('page', String(currentPage)); else nextParams.delete('page');
+      const queryString = nextParams.toString();
+      const url = `${window.location.pathname}${queryString ? `?${queryString}` : ''}`;
+      if (push) window.location.href = url;
+      else window.history.replaceState({}, '', url);
     };
 
-    searchInput?.addEventListener('input', () => { currentPage = 1; render(); });
-    filterSelect?.addEventListener('change', () => { currentPage = 1; render(); });
-    render();
-  }
+    const renderActiveCategory = () => {
+      if (!activeCategory) return;
+      const selected = categories.find(item => String(item.slug).toLowerCase() === category);
+      if (!selected || category === 'all') {
+        activeCategory.hidden = true;
+        activeCategory.innerHTML = '';
+        return;
+      }
+      activeCategory.hidden = false;
+      activeCategory.innerHTML = `Kategori: <strong>${escapeHtml(selected.nama_kategori)}</strong> <a href="${window.location.pathname}${searchInput && searchInput.value.trim() ? `?q=${encodeURIComponent(searchInput.value.trim())}` : ''}">Hapus filter</a>`;
+    };
 
-  // 3. DETAIL OBAT (detail-obat.html)
-  static async initDetail() {
-    const heading = document.querySelector('.detail-summary h1');
-    if (!heading) return;
+    const renderFilterOptions = () => {
+      if (!filterOptions) return;
+      const all = `<button type="button" class="category-filter-option${category === 'all' ? ' is-active' : ''}" role="menuitem" data-category-slug="all">Semua Kategori</button>`;
+      const rest = categories.filter(item => item.slug).map(item => `<button type="button" class="category-filter-option${String(item.slug).toLowerCase() === category ? ' is-active' : ''}" role="menuitem" data-category-slug="${escapeHtml(item.slug)}">${escapeHtml(item.nama_kategori)}</button>`);
+      filterOptions.innerHTML = [all, ...rest].join('');
+    };
 
-    const params = new URLSearchParams(window.location.search);
-    const identifier = params.get('id') || params.get('medicine');
+    // Kategori untuk filter: kegagalan tidak memblokir daftar obat.
+    const categoryRes = await CategoryService.getAll();
+    if (categoryRes.success) categories = categoryRes.data;
+    renderFilterOptions();
+    renderActiveCategory();
 
-    if (!identifier) {
-      heading.textContent = 'Pilih Obat';
-      return;
+    if (filterToggle && filterPanel) {
+      filterToggle.addEventListener('click', () => {
+        const isOpen = filterToggle.getAttribute('aria-expanded') === 'true';
+        filterToggle.setAttribute('aria-expanded', String(!isOpen));
+        filterPanel.hidden = isOpen;
+      });
+      filterPanel.addEventListener('click', event => {
+        const option = event.target.closest('[data-category-slug]');
+        if (!option) return;
+        category = String(option.dataset.categorySlug || 'all').toLowerCase();
+        currentPage = 1;
+        filterToggle.setAttribute('aria-expanded', 'false');
+        filterPanel.hidden = true;
+        renderFilterOptions();
+        renderActiveCategory();
+        syncUrl();
+        render();
+      });
+      filterPanel.addEventListener('keydown', event => {
+        if (event.key === 'Escape') {
+          filterToggle.setAttribute('aria-expanded', 'false');
+          filterPanel.hidden = true;
+          filterToggle.focus();
+        }
+      });
     }
 
-    try {
-      const res = await MedicineService.getById(identifier);
-      if (!res.success || !res.data) {
-        document.title = 'Obat Tidak Ditemukan — KenalObat';
-        heading.textContent = 'Obat Tidak Ditemukan';
-        const summary = document.querySelector('.detail-summary p');
-        if (summary) summary.textContent = 'Informasi obat yang Anda cari tidak tersedia di katalog KenalObat.';
+    let paginationHost = document.querySelector('.pagination-wrap');
+    const renderPagination = meta => {
+      if (!paginationHost) return;
+      const next = UIComponents.renderPagination(meta, page => {
+        currentPage = page;
+        syncUrl();
+        render();
+        grid.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      });
+      paginationHost.replaceWith(next);
+      paginationHost = next;
+    };
+
+    const render = async () => {
+      grid.innerHTML = UIComponents.renderSkeletonCards(CONFIG.PAGE_SIZE || 6);
+      if (emptyState) emptyState.classList.add('d-none');
+
+      const query = (searchInput?.value || '').trim();
+      const res = await MedicineService.getAll({
+        search: query,
+        category,
+        page: currentPage,
+        limit: CONFIG.PAGE_SIZE || 6
+      });
+
+      if (!res.success) {
+        grid.innerHTML = '';
+        if (emptyState) emptyState.classList.add('d-none');
+        AppController.renderFailure(res, grid, () => render());
+        const staleHost = document.querySelector('.pagination-wrap');
+        if (staleHost) staleHost.hidden = true;
         return;
       }
 
-      const item = res.data;
-      document.title = `${item.nama_obat} — KenalObat`;
+      const meta = res.meta || { total: 0, page: 1, limit: CONFIG.PAGE_SIZE || 6, total_pages: 0 };
 
-      heading.textContent = item.nama_obat;
-      const categoryPill = document.querySelector('.category-pill');
-      if (categoryPill) categoryPill.textContent = item.nama_kategori;
-
-      const breadcrumb = document.querySelector('.small-breadcrumb span');
-      if (breadcrumb) breadcrumb.textContent = item.nama_obat;
-
-      const summary = document.querySelector('.detail-summary p');
-      if (summary) summary.textContent = item.deskripsi_singkat;
-
-      const activeSubstance = document.querySelector('.active-substance strong');
-      if (activeSubstance) activeSubstance.textContent = item.zat_aktif || '-';
-
-      const dosage = document.querySelector('.medicine-dosage strong');
-      if (dosage) dosage.textContent = item.dosis_atau_kekuatan || '-';
-
-      // Detail Cards: Manfaat, Aturan, Efek Samping, Peringatan
-      const detailParagraphs = document.querySelectorAll('.info-list article p');
-      if (detailParagraphs.length >= 4) {
-        detailParagraphs[0].textContent = item.manfaat_obat || '-';
-        detailParagraphs[1].textContent = item.aturan_pakai || '-';
-        detailParagraphs[2].textContent = item.efek_samping || '-';
-        detailParagraphs[3].textContent = item.peringatan_obat || '-';
-      }
-
-      const img = document.querySelector('.product-visual img');
-      if (img) {
-        if (item.gambar_obat) {
-          img.src = item.gambar_obat;
-          img.alt = `Kemasan ${item.nama_obat}`;
-          img.onerror = () => {
-            img.parentElement.innerHTML = '<div class="product-placeholder d-flex flex-column align-items-center justify-content-center h-100"><i class="bi bi-capsule fs-1 text-muted"></i><span>Gambar tidak tersedia</span></div>';
-          };
-        } else {
-          img.parentElement.innerHTML = '<div class="product-placeholder d-flex flex-column align-items-center justify-content-center h-100"><i class="bi bi-capsule fs-1 text-muted"></i><span>Gambar tidak tersedia</span></div>';
+      if (res.data.length === 0) {
+        grid.innerHTML = '';
+        if (emptyState) {
+          emptyState.classList.remove('d-none');
+          emptyState.innerHTML = UIComponents.renderEmptyState(...AppController.emptyMessage(query || category !== 'all' ? 'search' : 'medicine', query || category !== 'all' ? 'search' : 'medicine'));
         }
+        renderPagination({ ...meta, total_pages: 0 });
+        return;
       }
-    } catch (err) {
-      heading.textContent = 'Gagal Memuat Detail';
+
+      if (emptyState) emptyState.classList.add('d-none');
+      grid.innerHTML = res.data.map(item => UIComponents.renderMedicineCard(item)).join('');
+      renderPagination(meta);
+    };
+
+    let searchTimer = null;
+    searchInput?.addEventListener('input', () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => {
+        currentPage = 1;
+        syncUrl();
+        render();
+      }, 320);
+    });
+
+    render();
+  }
+
+  // ---------------------------------------------------------------
+  // 3. DETAIL OBAT
+  // ---------------------------------------------------------------
+  static async initDetail() {
+    const heading = document.querySelector('.detail-summary h1');
+    if (!heading || heading.dataset.detailInitialized === 'true') return;
+    heading.dataset.detailInitialized = 'true';
+
+    const params = new URLSearchParams(window.location.search);
+    const identifier = params.get('id') || params.get('medicine');
+    const categoryPill = document.querySelector('.category-pill');
+    const breadcrumb = document.querySelector('.small-breadcrumb span');
+    const summary = document.querySelector('.detail-summary p');
+    const visual = document.querySelector('.product-visual');
+
+    const showNotFound = (title, text) => {
+      document.title = 'Obat Tidak Ditemukan — KenalObat';
+      heading.textContent = title;
+      if (summary) summary.textContent = text;
+      if (categoryPill) {
+        categoryPill.hidden = true;
+        categoryPill.textContent = '';
+      }
+      if (breadcrumb) breadcrumb.textContent = 'Obat tidak ditemukan';
+      if (visual) {
+        visual.innerHTML = '';
+        UIComponents.showImagePlaceholder(visual);
+      }
+      const infoPanel = document.querySelector('.info-panel');
+      if (infoPanel) infoPanel.hidden = true;
+      const pregnancy = document.querySelector('#pregnancyWarning');
+      if (pregnancy) pregnancy.hidden = true;
+    };
+
+    if (!identifier) {
+      showNotFound('Pilih Obat', 'Pilih obat dari katalog untuk melihat informasinya.');
+      return;
+    }
+
+    const res = await MedicineService.getById(identifier);
+
+    if (!res.success) {
+      if (res.error && res.error.kind === 'notfound') {
+        showNotFound('Obat Tidak Ditemukan', 'Informasi obat yang Anda cari tidak tersedia di katalog KenalObat.');
+        return;
+      }
+      document.title = 'Gagal Memuat Obat — KenalObat';
+      heading.textContent = 'Data belum dapat dimuat';
+      if (summary) summary.textContent = 'Informasi obat belum dapat dimuat. Silakan coba lagi.';
+      if (categoryPill) categoryPill.hidden = true;
+      if (breadcrumb) breadcrumb.textContent = 'Gagal memuat';
+      if (visual) {
+        visual.innerHTML = '';
+        UIComponents.showImagePlaceholder(visual);
+      }
+      const reload = document.createElement('button');
+      reload.type = 'button';
+      reload.className = 'btn btn-outline-teal mt-3';
+      reload.textContent = 'Coba Lagi';
+      reload.addEventListener('click', () => window.location.reload());
+      summary?.insertAdjacentElement('afterend', reload);
+      return;
+    }
+
+    const item = res.data;
+    document.title = `${item.nama_obat} — KenalObat`;
+
+    heading.textContent = item.nama_obat;
+    if (categoryPill) {
+      const categoryLabel = item.nama_kategori || '';
+      categoryPill.hidden = categoryLabel === '';
+      categoryPill.textContent = categoryLabel;
+    }
+    if (breadcrumb) breadcrumb.textContent = item.nama_obat;
+    if (summary) summary.textContent = item.deskripsi_singkat || '';
+
+    const activeSubstance = document.querySelector('.active-substance strong');
+    if (activeSubstance) activeSubstance.textContent = item.zat_aktif || '-';
+
+    const dosage = document.querySelector('.medicine-dosage strong');
+    if (dosage) dosage.textContent = item.dosis_atau_kekuatan || '-';
+
+    const pregnancyWarning = document.querySelector('#pregnancyWarning');
+    const pregnancyText = item.peringatan_ibu_hamil || item.peringatan_untuk_ibu_hamil || '';
+    if (pregnancyWarning) {
+      pregnancyWarning.hidden = !String(pregnancyText).trim();
+      const paragraph = pregnancyWarning.querySelector('p');
+      if (paragraph) paragraph.textContent = pregnancyText;
+    }
+
+    const detailParagraphs = document.querySelectorAll('.info-list article p');
+    if (detailParagraphs.length >= 4) {
+      detailParagraphs[0].textContent = item.manfaat_obat || '-';
+      detailParagraphs[1].textContent = item.aturan_pakai || '-';
+      detailParagraphs[2].textContent = item.efek_samping || '-';
+      detailParagraphs[3].textContent = item.peringatan_obat || '-';
+    }
+
+    // Mekanisme gambar Batch 4 dipertahankan: guard, resolve, fallback maksimum satu kali.
+    const hasImage = UIComponents.hasImageSource(item.gambar_obat);
+    let img = visual?.querySelector('img');
+
+    if (visual && !hasImage) {
+      if (img) UIComponents.hideBrokenImage(img, visual);
+      else UIComponents.showImagePlaceholder(visual);
+    } else if (visual) {
+      if (!img) {
+        visual.innerHTML = '<img width="332" height="220" loading="lazy">';
+        img = visual.querySelector('img');
+      }
+      img.hidden = false;
+      img.src = UIComponents.resolveAssetUrl(item.gambar_obat);
+      img.alt = `Kemasan ${item.nama_obat}`;
+      const placeholder = visual.querySelector('.product-placeholder');
+      if (placeholder) placeholder.hidden = true;
     }
   }
 
-  // 4. EDUKASI (edukasi.html)
+  // ---------------------------------------------------------------
+  // 4. EDUKASI
+  // ---------------------------------------------------------------
   static async initEducation() {
     const featuredCard = document.querySelector('#featuredArticle');
-    const grid = document.querySelector('#educationGrid');
+    const grid = document.querySelector('#education-list, #educationGrid');
     const searchInput = document.querySelector('#searchEducation');
+    if (!grid && !featuredCard) return;
+    if (grid?.dataset.educationInitialized === 'true') return;
+    if (grid) grid.dataset.educationInitialized = 'true';
 
-    const render = async () => {
-      if (grid) grid.innerHTML = UIComponents.renderSkeletonCards(3);
+    let currentPage = 1;
+    const pageSize = CONFIG.EDUCATION_PAGE_SIZE || 12;
+    let paginationHost = document.querySelector('#educationPagination');
 
-      try {
-        const q = (searchInput?.value || '').trim();
-        const res = await EducationService.getAll({ search: q });
-        if (!res.success || res.data.length === 0) {
-          if (grid) grid.innerHTML = UIComponents.renderEmptyState('Belum ada artikel edukasi', 'Artikel edukasi akan muncul setelah diterbitkan.');
-          return;
-        }
-
-        const articles = res.data;
-        const featured = articles.find(a => a.is_featured) || articles[0];
-
-        // Render Featured Article Header if present
-        if (featuredCard && featured) {
-          featuredCard.querySelector('.article-badge').textContent = featured.kategori_artikel;
-          featuredCard.querySelector('.article-title').textContent = featured.judul_artikel;
-          featuredCard.querySelector('.article-desc').textContent = featured.deskripsi_singkat;
-          featuredCard.querySelector('.article-date').textContent = featured.tanggal_publikasi;
-          const img = featuredCard.querySelector('.article-thumb');
-          if (img) img.src = featured.gambar_thumbnail || 'assets/edukasi-hero.webp';
-        }
-
-        // Render Article Grid
-        if (grid) {
-          const gridArticles = articles.filter(a => a.id !== featured.id);
-          const listToRender = gridArticles.length > 0 ? gridArticles : articles;
-          grid.innerHTML = listToRender.map(item => UIComponents.renderEducationCard(item)).join('');
-        }
-      } catch (err) {
-        if (grid) grid.innerHTML = UIComponents.renderErrorState('Gagal memuat artikel edukasi.', 'AppController.initEducation');
+    // Markup tidak lagi memuat <img> statis: gambar dibuat hanya saat ada data valid.
+    const ensureFeaturedImage = () => {
+      if (!featuredCard) return { img: null, wrap: null };
+      const wrap = featuredCard.querySelector('.featured-img-wrap');
+      let img = featuredCard.querySelector('.article-thumb');
+      if (!img && wrap) {
+        img = document.createElement('img');
+        img.className = 'article-thumb img-fluid w-100 h-100';
+        img.setAttribute('loading', 'lazy');
+        img.style.objectFit = 'cover';
+        img.style.minHeight = '350px';
+        wrap.appendChild(img);
       }
+      return { img, wrap };
     };
 
-    searchInput?.addEventListener('input', () => render());
-    render();
-  }
+    const hideFeatured = () => {
+      if (!featuredCard) return;
+      featuredCard.hidden = true;
+      const { img, wrap } = ensureFeaturedImage();
+      if (img) UIComponents.hideBrokenImage(img, wrap);
+    };
 
-  // 5. ADMIN DASHBOARD (admin-dashboard.html)
-  static async initAdminDashboard() {
-    const totalObatEl = document.querySelector('#statTotalObat');
-    const totalKategoriEl = document.querySelector('#statTotalKategori');
-    const totalEdukasiEl = document.querySelector('#statTotalEdukasi');
-    const activityContainer = document.querySelector('#adminActivityList');
-    const chartContainer = document.querySelector('#adminChartBars');
-
-    try {
-      const res = await DashboardService.getSummary();
-      if (!res.success) return;
-
-      const data = res.data;
-      if (totalObatEl) totalObatEl.textContent = data.total_obat;
-      if (totalKategoriEl) totalKategoriEl.textContent = data.total_kategori;
-      if (totalEdukasiEl) totalEdukasiEl.textContent = data.total_edukasi;
-
-      // Render Dynamic CSS Chart
-      if (chartContainer && data.statistik_penambahan_obat) {
-        const maxVal = Math.max(...data.statistik_penambahan_obat.map(s => s.total), 1);
-        chartContainer.innerHTML = data.statistik_penambahan_obat.map(stat => {
-          const heightPx = Math.max(20, Math.round((stat.total / maxVal) * 160));
-          return `
-            <div class="d-flex flex-column align-items-center flex-grow-1">
-              <div style="height: ${heightPx}px; width: 30px; background: var(--ko-primary); border-radius: 4px 4px 0 0;" title="${stat.total} obat"></div>
-              <span class="small text-secondary mt-2">${stat.bulan}</span>
-            </div>`;
-        }).join('');
+    const renderFeatured = article => {
+      if (!featuredCard) return;
+      if (!article) {
+        hideFeatured();
+        return;
       }
+      featuredCard.hidden = false;
+      const badge = featuredCard.querySelector('.article-badge');
+      if (badge) badge.textContent = article.kategori_artikel || 'Edukasi';
+      const title = featuredCard.querySelector('.article-title');
+      if (title) title.textContent = article.judul_artikel || '';
+      const desc = featuredCard.querySelector('.article-desc');
+      if (desc) desc.textContent = article.deskripsi_singkat || '';
+      const date = featuredCard.querySelector('.article-date');
+      if (date) date.textContent = article.tanggal_publikasi || '';
+      const link = featuredCard.querySelector('a');
+      if (link) link.href = `${UIComponents.assetBasePath}/pages/detail-edukasi.php?id=${encodeURIComponent(article.id)}`;
 
-      // Render Dynamic Recent Activity
-      if (activityContainer && data.aktivitas_terbaru) {
-        if (data.aktivitas_terbaru.length === 0) {
-          activityContainer.innerHTML = '<p class="text-secondary small">Belum ada aktivitas terbaru.</p>';
+      const { img, wrap } = ensureFeaturedImage();
+      if (img) {
+        if (UIComponents.hasImageSource(article.gambar_thumbnail)) {
+          img.hidden = false;
+          // Tidak ada substitusi gambar hero: gambar gagal muat -> placeholder (B4 hideBrokenImage).
+          delete img.dataset.koFallbackSrc;
+          delete img.dataset.koFallbackUsed;
+          img.src = UIComponents.resolveAssetUrl(article.gambar_thumbnail);
+          img.alt = article.judul_artikel || 'Artikel unggulan';
+          const existing = wrap ? wrap.querySelector('.featured-img-placeholder') : null;
+          if (existing) existing.remove();
         } else {
-          activityContainer.innerHTML = data.aktivitas_terbaru.map(act => `
-            <div class="d-flex gap-3">
-              <div class="stat-icon flex-shrink-0" style="width:36px; height:36px; font-size:1rem;"><i class="bi bi-clock-history"></i></div>
-              <div>
-                <div class="fw-semibold small">${act.judul}</div>
-                <div class="text-secondary extra-small" style="font-size: 0.8rem;">${act.deskripsi}</div>
-                <div class="text-muted extra-small" style="font-size: 0.75rem;">${act.waktu}</div>
-              </div>
-            </div>`).join('');
+          UIComponents.hideBrokenImage(img, wrap);
         }
-      }
-    } catch (err) {
-      console.error('Gagal memuat dashboard admin', err);
-    }
-  }
-
-  // 6. ADMIN KELOLA OBAT (admin-kelola-obat.html)
-  static async initAdminKelolaObat() {
-    const tableBody = document.querySelector('#adminMedicineTable tbody');
-    const searchInput = document.querySelector('#searchAdminMedicine');
-    const infoCount = document.querySelector('#adminMedicineCount');
-
-    if (!tableBody) return;
-
-    const render = async () => {
-      tableBody.innerHTML = UIComponents.renderSkeletonTable(4, 4);
-      try {
-        const q = (searchInput?.value || '').trim();
-        const res = await MedicineService.getAll({ search: q });
-        if (!res.success || res.data.length === 0) {
-          tableBody.innerHTML = '<tr><td colspan="4" class="text-center py-4 text-secondary">Belum ada data obat.</td></tr>';
-          if (infoCount) infoCount.textContent = 'Menampilkan 0 obat';
-          return;
-        }
-
-        tableBody.innerHTML = res.data.map(item => `
-          <tr>
-            <td>
-              <div class="d-flex align-items-center gap-2">
-                <img src="${item.gambar_obat || 'assets/logo.png'}" width="32" height="32" class="rounded border" style="object-fit:cover;" onerror="this.src='../assets/logo.png'">
-                <div>
-                  <div class="fw-semibold">${item.nama_obat}</div>
-                  <div class="text-muted extra-small">${item.zat_aktif || ''}</div>
-                </div>
-              </div>
-            </td>
-            <td><span class="badge bg-light text-dark border">${item.nama_kategori || '-'}</span></td>
-            <td><small class="text-secondary">${item.dosis_atau_kekuatan || '-'}</small></td>
-            <td>
-              <a href="../admin-tambah-obat.php?edit=${item.id}" class="text-primary me-3 text-decoration-none"><i class="bi bi-pencil"></i></a>
-              <a href="#" onclick="AppController.deleteMedicine(${item.id}); return false;" class="text-danger text-decoration-none"><i class="bi bi-trash"></i></a>
-            </td>
-          </tr>
-        `).join('');
-
-        if (infoCount) infoCount.textContent = `Menampilkan 1 - ${res.data.length} dari ${res.total} obat`;
-      } catch (err) {
-        tableBody.innerHTML = '<tr><td colspan="4" class="text-center py-4 text-danger">Gagal memuat data obat.</td></tr>';
       }
     };
 
-    searchInput?.addEventListener('input', () => render());
-    render();
-  }
+    const renderSkeleton = () => grid.innerHTML = Array.from({ length: 3 }, () => '<div class="col-lg-4 col-md-6">' + UIComponents.renderSkeletonCards(1) + '</div>').join('');
+    const renderBlock = html => grid.innerHTML = `<div class="col-12">${html}</div>`;
 
-  static async deleteMedicine(id) {
-    if (confirm('Apakah Anda yakin ingin menghapus obat ini?')) {
-      await MedicineService.delete(id);
-      AppController.initAdminKelolaObat();
-    }
-  }
+    const render = async () => {
+      if (grid) renderSkeleton();
 
-  // 7. ADMIN FORM OBAT (admin-tambah-obat.html)
-  static async initAdminFormObat() {
-    const form = document.querySelector('#formTambahObat');
-    const categorySelect = document.querySelector('#kategoriObatSelect');
-    if (!form) return;
+      const query = (searchInput?.value || '').trim();
+      const res = await EducationService.getAll({ search: query, page: currentPage, limit: pageSize });
 
-    // Populate category dropdown dynamically from CategoryService
-    if (categorySelect) {
-      try {
-        const catRes = await CategoryService.getAll();
-        if (catRes.success) {
-          categorySelect.innerHTML = '<option value="" selected disabled>Pilih kategori obat</option>' + 
-            catRes.data.map(c => `<option value="${c.id}">${c.nama_kategori}</option>`).join('');
+      if (!res.success) {
+        if (grid) {
+          renderBlock('');
+          AppController.renderFailure(res, grid.firstElementChild || grid, () => render());
         }
-      } catch (e) {
-        console.warn('Gagal memuat kategori pada form obat', e);
+        hideFeatured();
+        return;
       }
-    }
 
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const payload = {
-        nama_obat: form.querySelector('[name="nama_obat"]')?.value,
-        kategori_id: form.querySelector('[name="kategori_id"]')?.value,
-        zat_aktif: form.querySelector('[name="zat_aktif"]')?.value,
-        dosis_atau_kekuatan: form.querySelector('[name="dosis_atau_kekuatan"]')?.value,
-        gambar_obat: form.querySelector('[name="gambar_obat"]')?.value || 'assets/obat/paracetamol.png',
-        deskripsi_singkat: form.querySelector('[name="deskripsi_singkat"]')?.value,
-        manfaat_obat: form.querySelector('[name="manfaat_obat"]')?.value,
-        aturan_pakai: form.querySelector('[name="aturan_pakai"]')?.value,
-        efek_samping: form.querySelector('[name="efek_samping"]')?.value,
-        peringatan_obat: form.querySelector('[name="peringatan_obat"]')?.value
-      };
+      if (res.data.length === 0) {
+        if (grid) renderBlock(UIComponents.renderEmptyState(...AppController.emptyMessage(query ? 'search' : 'education')));
+        hideFeatured();
+        renderPagination({ total_pages: 0 });
+        return;
+      }
 
-      try {
-        const res = await MedicineService.create(payload);
-        if (res.success) {
-          alert('Obat berhasil disimpan!');
-          window.location.href = 'admin-kelola-obat.html';
+      const articles = res.data;
+      // Unggulan hanya bila artikel benar-benar ditandai featured.
+      const featured = articles.find(a => a.is_featured === true || Number(a.is_featured) === 1 || a.is_featured === '1') || null;
+      renderFeatured(featured);
+
+      if (grid) {
+        const rest = featured ? articles.filter(a => String(a.id) !== String(featured.id)) : articles;
+        const list = rest.length > 0 ? rest : (featured ? [] : articles);
+        grid.innerHTML = list.map(item => UIComponents.renderEducationCard(item)).join('');
+        if (list.length === 0) {
+          renderBlock(UIComponents.renderEmptyState(...AppController.emptyMessage('education')));
         }
-      } catch (err) {
-        alert('Gagal menyimpan obat. Coba lagi.');
       }
+
+      renderPagination(res.meta);
+    };
+
+    const renderPagination = meta => {
+      if (!grid) return;
+      const container = paginationHost || (() => {
+        paginationHost = document.createElement('nav');
+        paginationHost.id = 'educationPagination';
+        grid.insertAdjacentElement('afterend', paginationHost);
+        return paginationHost;
+      })();
+      const next = UIComponents.renderPagination(meta, page => {
+        currentPage = page;
+        render();
+      });
+      next.id = 'educationPagination';
+      container.replaceWith(next);
+      paginationHost = next;
+    };
+
+    let searchTimer = null;
+    searchInput?.addEventListener('input', () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => {
+        currentPage = 1;
+        render();
+      }, 320);
     });
-  }
-
-  // 8. ADMIN KELOLA KATEGORI (admin-kelola-kategori.html)
-  static async initAdminKelolaKategori() {
-    const tableBody = document.querySelector('#adminCategoryTable tbody');
-    if (!tableBody) return;
-
-    const render = async () => {
-      tableBody.innerHTML = UIComponents.renderSkeletonTable(3, 3);
-      try {
-        const res = await CategoryService.getAll();
-        if (!res.success || res.data.length === 0) {
-          tableBody.innerHTML = '<tr><td colspan="3" class="text-center py-4 text-secondary">Belum ada kategori.</td></tr>';
-          return;
-        }
-
-        tableBody.innerHTML = res.data.map(item => `
-          <tr>
-            <td class="fw-semibold">${item.nama_kategori}</td>
-            <td><span class="badge bg-light text-dark border">${item.total_obat || 0} Obat</span></td>
-            <td>
-              <a href="#" onclick="AppController.deleteCategory(${item.id}); return false;" class="text-danger text-decoration-none"><i class="bi bi-trash"></i> Hapus</a>
-            </td>
-          </tr>
-        `).join('');
-      } catch (err) {
-        tableBody.innerHTML = '<tr><td colspan="3" class="text-center py-4 text-danger">Gagal memuat kategori.</td></tr>';
-      }
-    };
 
     render();
   }
 
-  static async deleteCategory(id) {
-    if (confirm('Apakah Anda yakin ingin menghapus kategori ini?')) {
-      await CategoryService.delete(id);
-      AppController.initAdminKelolaKategori();
-    }
-  }
+  // ---------------------------------------------------------------
+  // 5. DETAIL EDUKASI
+  // ---------------------------------------------------------------
+  static async initEducationDetail() {
+    const titleEl = document.querySelector('#article-title');
+    if (!titleEl) return;
 
-  // 9. ADMIN FORM KATEGORI (admin-tambah-kategori.html)
-  static async initAdminFormKategori() {
-    const form = document.querySelector('#formTambahKategori');
-    if (!form) return;
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get('id');
+    const breadcrumb = document.querySelector('#article-title-breadcrumb');
+    const categoryEl = document.querySelector('#article-category');
+    const descEl = document.querySelector('#article-desc');
+    const dateEl = document.querySelector('#article-date');
+    const timeEl = document.querySelector('#article-time');
+    const image = document.querySelector('#article-image');
+    const contentEl = document.querySelector('#article-content');
 
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const nama = form.querySelector('[name="nama_kategori"]')?.value;
-      if (!nama) return;
-
-      try {
-        const res = await CategoryService.create({ nama_kategori: nama });
-        if (res.success) {
-          alert('Kategori berhasil disimpan!');
-          window.location.href = 'admin-kelola-kategori.html';
-        }
-      } catch (err) {
-        alert('Gagal menyimpan kategori.');
+    const showNotFound = () => {
+      document.title = 'Artikel Tidak Ditemukan — KenalObat';
+      if (breadcrumb) breadcrumb.textContent = 'Artikel tidak ditemukan';
+      if (categoryEl) {
+        categoryEl.hidden = true;
+        categoryEl.textContent = '';
       }
-    });
-  }
-
-  // 10. ADMIN KELOLA EDUKASI (admin-kelola-edukasi.html)
-  static async initAdminKelolaEdukasi() {
-    const tableBody = document.querySelector('#adminEducationTable tbody');
-    if (!tableBody) return;
-
-    const render = async () => {
-      tableBody.innerHTML = UIComponents.renderSkeletonTable(4, 3);
-      try {
-        const res = await EducationService.getAll();
-        if (!res.success || res.data.length === 0) {
-          tableBody.innerHTML = '<tr><td colspan="4" class="text-center py-4 text-secondary">Belum ada artikel edukasi.</td></tr>';
-          return;
-        }
-
-        tableBody.innerHTML = res.data.map(item => `
-          <tr>
-            <td>
-              <div class="fw-semibold">${item.judul_artikel}</div>
-              <div class="text-muted extra-small">${item.deskripsi_singkat.substring(0, 50)}...</div>
-            </td>
-            <td><span class="badge bg-light text-teal border">${item.kategori_artikel}</span></td>
-            <td><small class="text-secondary">${item.tanggal_publikasi}</small></td>
-            <td>
-              <a href="#" onclick="AppController.deleteEducation(${item.id}); return false;" class="text-danger text-decoration-none"><i class="bi bi-trash"></i> Hapus</a>
-            </td>
-          </tr>
-        `).join('');
-      } catch (err) {
-        tableBody.innerHTML = '<tr><td colspan="4" class="text-center py-4 text-danger">Gagal memuat artikel edukasi.</td></tr>';
+      titleEl.textContent = 'Artikel tidak ditemukan';
+      if (descEl) descEl.textContent = 'Artikel edukasi yang Anda cari tidak tersedia.';
+      if (dateEl) dateEl.textContent = '';
+      if (timeEl) timeEl.textContent = '';
+      if (image) {
+        image.hidden = true;
+        image.removeAttribute('src');
       }
+      if (contentEl) contentEl.innerHTML = UIComponents.renderNotFoundState('Artikel tidak ditemukan', 'Kembali ke halaman Edukasi untuk melihat artikel lain.');
     };
 
-    render();
-  }
-
-  static async deleteEducation(id) {
-    if (confirm('Apakah Anda yakin ingin menghapus artikel ini?')) {
-      await EducationService.delete(id);
-      AppController.initAdminKelolaEdukasi();
+    if (!id) {
+      showNotFound();
+      return;
     }
-  }
 
-  // 11. ADMIN FORM EDUKASI (admin-tambah-edukasi.html)
-  static async initAdminFormEdukasi() {
-    const form = document.querySelector('#formTambahEdukasi');
-    if (!form) return;
+    const res = await EducationService.getById(id);
 
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const payload = {
-        judul_artikel: form.querySelector('[name="judul_artikel"]')?.value,
-        kategori_artikel: form.querySelector('[name="kategori_artikel"]')?.value || 'Edukasi Obat',
-        gambar_thumbnail: form.querySelector('[name="gambar_thumbnail"]')?.value || 'assets/edukasi-hero.webp',
-        deskripsi_singkat: form.querySelector('[name="deskripsi_singkat"]')?.value,
-        isi_artikel: form.querySelector('[name="isi_artikel"]')?.value,
-        waktu_baca: form.querySelector('[name="waktu_baca"]')?.value || '3m baca'
-      };
-
-      try {
-        const res = await EducationService.create(payload);
-        if (res.success) {
-          alert('Artikel edukasi berhasil diterbitkan!');
-          window.location.href = 'admin-kelola-edukasi.html';
-        }
-      } catch (err) {
-        alert('Gagal menerbitkan artikel.');
+    if (!res.success) {
+      if (res.error && res.error.kind === 'notfound') {
+        showNotFound();
+        return;
       }
-    });
+      document.title = 'Gagal Memuat Artikel — KenalObat';
+      if (breadcrumb) breadcrumb.textContent = 'Gagal memuat';
+      if (categoryEl) categoryEl.hidden = true;
+      titleEl.textContent = 'Data belum dapat dimuat';
+      if (descEl) descEl.textContent = 'Artikel belum dapat dimuat. Silakan coba lagi.';
+      if (dateEl) dateEl.textContent = '';
+      if (timeEl) timeEl.textContent = '';
+      if (image) {
+        image.hidden = true;
+        image.removeAttribute('src');
+      }
+      if (contentEl) AppController.renderFailure(res, contentEl, () => window.location.reload());
+      return;
+    }
+
+    const article = res.data;
+    document.title = `${article.judul_artikel} — KenalObat`;
+    if (breadcrumb) breadcrumb.textContent = article.judul_artikel;
+    if (categoryEl) {
+      categoryEl.textContent = article.kategori_artikel || 'Edukasi';
+      categoryEl.hidden = !article.kategori_artikel;
+    }
+    titleEl.textContent = article.judul_artikel || '';
+    if (descEl) descEl.textContent = article.deskripsi_singkat || '';
+    if (dateEl) dateEl.textContent = article.tanggal_publikasi || '';
+    if (timeEl) timeEl.textContent = article.waktu_baca || '';
+
+    // Gambar memakai hasImageSource + resolveAssetUrl dari Batch 4; tidak ada src="" dan
+    // tidak ada request ke URL halaman.
+    if (image) {
+      if (UIComponents.hasImageSource(article.gambar_thumbnail)) {
+        image.hidden = false;
+        image.src = UIComponents.resolveAssetUrl(article.gambar_thumbnail);
+        image.alt = article.judul_artikel || 'Gambar artikel';
+      } else {
+        image.hidden = true;
+        image.removeAttribute('src');
+      }
+    }
+
+    if (contentEl) {
+      contentEl.innerHTML = '';
+      const paragraphs = String(article.isi_artikel || '').split(/\n{2,}/).map(text => text.trim()).filter(Boolean);
+      if (paragraphs.length === 0) {
+        contentEl.innerHTML = '<p>Konten artikel belum tersedia.</p>';
+      } else {
+        paragraphs.forEach(text => {
+          const paragraph = document.createElement('p');
+          paragraph.textContent = text;
+          contentEl.appendChild(paragraph);
+        });
+      }
+    }
   }
 }
 
-// Start application controller
 AppController.init();
 if (typeof window !== 'undefined') {
   window.AppController = AppController;

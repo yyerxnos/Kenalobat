@@ -25,10 +25,8 @@ $daftar = $koneksi->query(
       --ko-bg: #F4F8FA;
     }
     body { background: var(--ko-bg); font-family: 'Inter', sans-serif; color: var(--ko-navy); }
-    #sidebar { width: 250px; background: white; min-height: 100vh; position: fixed; border-right: 1px solid var(--ko-border); padding: 1.5rem 1rem; }
     .nav-link { color: var(--ko-secondary); font-weight: 500; border-radius: 10px; padding: 0.6rem 1rem; margin-bottom: 0.2rem; }
     .nav-link.active { background: #E7F4F3; color: var(--ko-primary); font-weight: 600; }
-    #main-content { margin-left: 250px; padding: 2rem; }
     .table-container { background: white; border: 1px solid var(--ko-border); border-radius: 12px; overflow: hidden; }
     .table thead { background: #E7F4F3; }
     .table th { padding: 1rem; border: none; font-weight: 600; }
@@ -52,6 +50,7 @@ $daftar = $koneksi->query(
   <?php tampilPesanAdmin($pesan); ?>
 
   <div class="table-container p-3 mb-3">
+    <div class="admin-table-scroll">
     <table class="table mb-0">
       <thead>
         <tr><th>Judul Artikel</th><th>Tanggal Rilis</th><th>Aksi</th></tr>
@@ -77,7 +76,10 @@ $daftar = $koneksi->query(
   <?php endif; ?>
 </tbody>
     </table>
-    <div class="mt-3 text-secondary small">Menampilkan 1 - 3 dari 12 Artikel</div>
+    </div>
+    <div class="mt-3 text-secondary small">
+      <?= $daftar ? 'Menampilkan ' . count($daftar) . ' artikel' : 'Belum ada artikel.' ?>
+    </div>
   </div>
 </div>
 

@@ -62,10 +62,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       --ko-bg: #F4F8FA;
     }
     body { background: var(--ko-bg); font-family: 'Inter', sans-serif; color: var(--ko-navy); }
-    #sidebar { width: 250px; background: white; min-height: 100vh; position: fixed; border-right: 1px solid var(--ko-border); padding: 1.5rem 1rem; }
     .nav-link { color: var(--ko-secondary); font-weight: 500; border-radius: 10px; padding: 0.6rem 1rem; margin-bottom: 0.2rem; }
     .nav-link.active { background: #E7F4F3; color: var(--ko-primary); font-weight: 600; }
-    #main-content { margin-left: 250px; padding: 2rem; }
     .card-custom { background: white; border: 1px solid var(--ko-border); border-radius: 12px; padding: 2rem; max-width: 600px; }
     .btn-teal { background: var(--ko-primary); color: white; }
   </style>
@@ -82,7 +80,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
   <div class="card-custom">
     <?php tampilPesanAdmin($pesan); ?>
-<form method="post">
+<form method="post" data-admin-submit>
   <?php tokenAdmin(); ?>
 
   <div class="mb-3">

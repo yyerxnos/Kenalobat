@@ -194,12 +194,11 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="<?= versioned_asset_url('assets/js/script.js') ?>"></script>
     <script src="/KenalObat/assets/js/animasi.js"></script>
-    <!-- Data Architecture Scripts -->
-    <script src="/KenalObat/assets/js/config/config.js"></script>
-    <script src="/KenalObat/data/mockData.js"></script>
-    <script src="/KenalObat/assets/js/repositories/dataRepository.js"></script>
-    <script src="/KenalObat/assets/js/services/apiService.js"></script>
-    <script src="/KenalObat/assets/js/components/uiComponents.js"></script>
-    <script src="/KenalObat/assets/js/app.js"></script>
+    <!-- Data pipeline: konfigurasi -> repository (REST API) -> service -> renderer -> controller -->
+    <script src="<?= versioned_asset_url('assets/js/config/config.js') ?>"></script>
+    <script src="<?= versioned_asset_url('assets/js/repositories/dataRepository.js') ?>"></script>
+    <script src="<?= versioned_asset_url('assets/js/services/apiService.js') ?>"></script>
+    <script src="<?= versioned_asset_url('assets/js/components/uiComponents.js') ?>"></script>
+    <script src="<?= versioned_asset_url('assets/js/app.js') ?>"></script>
   </body>
 </html>

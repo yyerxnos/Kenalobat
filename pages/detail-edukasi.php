@@ -32,20 +32,20 @@
           <ol class="breadcrumb">
             <li class="breadcrumb-item"><a href="../index.php">Beranda</a></li>
             <li class="breadcrumb-item"><a href="/KenalObat/pages/edukasi.php">Edukasi</a></li>
-            <li class="breadcrumb-item active" id="article-title-breadcrumb" aria-current="page">Loading...</li>
+            <li class="breadcrumb-item active" id="article-title-breadcrumb" aria-current="page">Memuat…</li>
           </ol>
         </nav>
         
         <article class="mt-4">
-          <span class="badge bg-light text-teal mb-3" id="article-category">Loading...</span>
-          <h1 class="display-5 fw-bold text-dark-navy mb-3" id="article-title">Loading...</h1>
-          <p class="lead text-secondary mb-4" id="article-desc">Loading...</p>
+          <span class="badge bg-light text-teal mb-3" id="article-category">Memuat…</span>
+          <h1 class="display-5 fw-bold text-dark-navy mb-3" id="article-title">Memuat artikel…</h1>
+          <p class="lead text-secondary mb-4" id="article-desc"> Artikel sedang dimuat.</p>
           <div class="mb-4">
             <small class="text-muted"><i class="bi bi-calendar3"></i> <span id="article-date"></span> • <i class="bi bi-clock"></i> <span id="article-time"></span></small>
           </div>
-          <img src="" alt="" class="img-fluid rounded-4 mb-4 w-100" id="article-image" style="height: 400px; object-fit: cover;">
+          <img alt="" class="img-fluid rounded-4 mb-4 w-100" id="article-image" style="height: 400px; object-fit: cover;" hidden>
           <div class="article-content text-dark-navy" style="line-height: 1.7; font-size: 1.1rem;" id="article-content">
-            Loading...
+            <p>Artikel sedang dimuat…</p>
           </div>
           
           <div class="mt-5 pt-4 border-top">
@@ -62,28 +62,12 @@
     <?php include '../includes/footer.php'; ?>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="<?= versioned_asset_url('data/mockData.js') ?>"></script>
-    <script>
-      document.addEventListener('DOMContentLoaded', () => {
-        const params = new URLSearchParams(window.location.search);
-        const id = parseInt(params.get('id'));
-        const article = MOCK_ARTICLES.find(a => a.id === id);
-        
-        if (article) {
-          document.getElementById('article-title').textContent = article.judul_artikel;
-          document.getElementById('article-title-breadcrumb').textContent = article.judul_artikel;
-          document.getElementById('article-category').textContent = article.kategori_artikel;
-          document.getElementById('article-desc').textContent = article.deskripsi_singkat;
-          document.getElementById('article-date').textContent = article.tanggal_publikasi;
-          document.getElementById('article-time').textContent = article.waktu_baca;
-          const image = document.getElementById('article-image');
-          image.src = article.gambar_thumbnail;
-          image.alt = article.judul_artikel;
-          document.getElementById('article-content').innerText = article.isi_artikel;
-        } else {
-          document.getElementById('article-content').innerHTML = '<p>Konten tidak tersedia.</p>';
-        }
-      });
-    </script>
+    <script src="<?= versioned_asset_url('assets/js/script.js') ?>"></script>
+    <!-- Data pipeline: konfigurasi -> repository (REST API) -> service -> renderer -> controller -->
+    <script src="<?= versioned_asset_url('assets/js/config/config.js') ?>"></script>
+    <script src="<?= versioned_asset_url('assets/js/repositories/dataRepository.js') ?>"></script>
+    <script src="<?= versioned_asset_url('assets/js/services/apiService.js') ?>"></script>
+    <script src="<?= versioned_asset_url('assets/js/components/uiComponents.js') ?>"></script>
+    <script src="<?= versioned_asset_url('assets/js/app.js') ?>"></script>
   </body>
 </html>

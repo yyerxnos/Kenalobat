@@ -1,0 +1,106 @@
+:root {
+  --ko-admin-primary: #14B8A6;
+  --ko-admin-navy: #142338;
+  --ko-admin-secondary: #64748B;
+  --ko-admin-border: #E2E8F0;
+  --ko-admin-bg: #F4F8FA;
+  --ko-admin-sidebar-width: 250px;
+  --ko-admin-gutter: 2rem;
+}
+
+#sidebar.admin-sidebar {
+  display: flex;
+  flex-direction: column;
+  width: var(--ko-admin-sidebar-width);
+  min-height: 100vh;
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 1030;
+  padding: 1.5rem 1rem;
+  background: #fff;
+  border-right: 1px solid var(--ko-admin-border);
+}
+#sidebar.admin-sidebar .admin-sidebar-nav { flex: 1; }
+#sidebar.admin-sidebar .admin-logout { margin-top: auto; }
+#sidebar.admin-sidebar .admin-logout .nav-link { width: 100%; text-align: left; }
+
+#main-content {
+  min-width: 0;
+  max-width: 100%;
+  margin-left: var(--ko-admin-sidebar-width);
+  padding: var(--ko-admin-gutter);
+}
+
+.admin-table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.admin-table-scroll .table { min-width: 720px; }
+.admin-empty-state { padding: 2rem 1rem !important; text-align: center; color: var(--ko-admin-secondary); }
+.admin-form-feedback { min-height: 1.25rem; }
+.admin-file-preview { max-width: 220px; max-height: 180px; object-fit: contain; }
+.admin-current-photo { max-width: 180px; }
+
+/* No viewport warning banner: layout adapts silently. */
+
+/* Desktop compact: 1200-1365px */
+@media (max-width: 1365.98px) and (min-width: 1200px) {
+  :root {
+    --ko-admin-sidebar-width: 224px;
+    --ko-admin-gutter: 1.75rem;
+  }
+  #sidebar.admin-sidebar { padding: 1.35rem 0.85rem; }
+  #sidebar.admin-sidebar .nav-link { padding: 0.55rem 0.85rem; }
+  #main-content .row.g-3 { --bs-gutter-x: 0.85rem; --bs-gutter-y: 0.85rem; }
+  #main-content .row.g-4 { --bs-gutter-x: 1.15rem; --bs-gutter-y: 1.15rem; }
+  #main-content .stat-card { padding: 1.1rem; }
+  #main-content .card-custom { padding: 1.25rem; }
+  #main-content .stat-icon { width: 38px; height: 38px; font-size: 1.05rem; }
+  #main-content h2.fs-3 { font-size: calc(1.375rem + 0.35vw); }
+  #main-content .admin-empty-state { padding: 1.6rem 0.85rem !important; }
+  #main-content .card-custom h5 { overflow-wrap: anywhere; }
+}
+
+/* Desktop compact lanjutan: 1024-1199px */
+@media (max-width: 1199.98px) and (min-width: 1024px) {
+  :root {
+    --ko-admin-sidebar-width: 200px;
+    --ko-admin-gutter: 1.25rem;
+  }
+  #sidebar.admin-sidebar { padding: 1.15rem 0.65rem; }
+  #sidebar.admin-sidebar .nav-link { padding: 0.5rem 0.7rem; font-size: 0.9375rem; }
+  #main-content .row.g-3 { --bs-gutter-x: 0.7rem; --bs-gutter-y: 0.7rem; }
+  #main-content .row.g-4 { --bs-gutter-x: 0.9rem; --bs-gutter-y: 0.9rem; }
+  #main-content .stat-card { padding: 0.95rem; }
+  #main-content .card-custom { padding: 1.1rem; }
+  #main-content .stat-icon { width: 34px; height: 34px; font-size: 0.95rem; }
+  #main-content h2.fs-3 { font-size: 1.4rem; }
+  #main-content .admin-empty-state { padding: 1.4rem 0.75rem !important; }
+  #main-content .card-custom h5 { overflow-wrap: anywhere; }
+  /* Form dua kolom boleh menjadi satu kolom pada lebar ini */
+  #main-content form .row > [class*="col-md-6"] { flex: 0 0 100%; max-width: 100%; }
+}
+
+/* Fallback aman di bawah 1024px: sidebar tetap kiri, tanpa overlay/banner */
+@media (max-width: 1023.98px) {
+  :root {
+    --ko-admin-sidebar-width: 176px;
+    --ko-admin-gutter: 1rem;
+  }
+  #sidebar.admin-sidebar { padding: 1rem 0.5rem; }
+  #sidebar.admin-sidebar .nav-link { padding: 0.45rem 0.6rem; font-size: 0.875rem; }
+  #main-content .row.g-3,
+  #main-content .row.g-4 { --bs-gutter-x: 0.6rem; --bs-gutter-y: 0.6rem; }
+  #main-content .stat-card { padding: 0.85rem; }
+  #main-content .card-custom { padding: 1rem; }
+  #main-content .stat-icon { width: 32px; height: 32px; font-size: 0.9rem; }
+  #main-content h2.fs-3 { font-size: 1.3rem; }
+  #main-content .admin-empty-state { padding: 1.25rem 0.6rem !important; }
+  #main-content .card-custom h5 { overflow-wrap: anywhere; }
+  #main-content [class*="col-md-"] { flex: 0 0 100%; max-width: 100%; }
+  #main-content form .row > [class*="col-md-6"] { flex: 0 0 100%; max-width: 100%; }
+  #main-content .btn,
+  #main-content .form-control,
+  #main-content .form-select { max-width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; }
+}

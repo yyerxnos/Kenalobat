@@ -649,7 +649,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <?php endif; ?>
 
               <!-- Form -->
-             <form id="adminLoginForm" action="login.php" method="post">
+             <form id="adminLoginForm" action="login.php" method="post" data-admin-submit>
               <input type="hidden" name="token_form" value="<?= $_SESSION['token_form'] ?>">
                 
                 <!-- Email Input -->
@@ -701,6 +701,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <!-- Bootstrap JS -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
+  <script src="/KenalObat/assets/js/admin.js" defer></script>
   <!-- Login Interaction & Authentication Script -->
   <script src="<?= versioned_asset_url('assets/js/script.js') ?>"></script>
   <script>

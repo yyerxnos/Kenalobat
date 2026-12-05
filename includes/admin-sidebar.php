@@ -1,30 +1,8 @@
 <?php
 $adminPage = basename($_SERVER['PHP_SELF']);
 ?>
-<style>
-  #sidebar.admin-sidebar {
-    display: flex;
-    flex-direction: column;
-    height: 100vh;
-    z-index: 1030;
-  }
-  #sidebar.admin-sidebar .admin-sidebar-nav { flex: 1; }
-  #sidebar.admin-sidebar .admin-logout { margin-top: auto; }
-  #sidebar.admin-sidebar .admin-logout .nav-link { width: 100%; text-align: left; }
-  @media (max-width: 767.98px) {
-    #sidebar.admin-sidebar {
-      width: 100%;
-      min-height: auto;
-      height: auto;
-      position: relative;
-      border-right: 0;
-      border-bottom: 1px solid var(--ko-border);
-    }
-    #sidebar.admin-sidebar .admin-sidebar-nav { flex: none; }
-    #sidebar.admin-sidebar .admin-logout { margin-top: .75rem; }
-    #main-content { margin-left: 0; padding: 1rem; }
-  }
-</style>
+<link rel="stylesheet" href="/KenalObat/assets/css/admin.css">
+<script src="/KenalObat/assets/js/admin.js" defer></script>
 <div id="sidebar" class="admin-sidebar">
   <div class="d-flex align-items-center mb-4 px-2">
     <img src="/KenalObat/assets/logo.png" width="36" height="36" class="me-2" alt="Logo KenalObat">

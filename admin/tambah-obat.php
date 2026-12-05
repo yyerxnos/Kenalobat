@@ -113,13 +113,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <style>
     :root { --ko-primary:#14B8A6; --ko-navy:#142338; --ko-secondary:#64748B; --ko-border:#E2E8F0; --ko-bg:#F4F8FA; }
     body { background:var(--ko-bg); font-family:'Inter',sans-serif; color:var(--ko-navy); }
-    #sidebar { width:250px; background:white; min-height:100vh; position:fixed; border-right:1px solid var(--ko-border); padding:1.5rem 1rem; }
     .nav-link { color:var(--ko-secondary); font-weight:500; border-radius:10px; padding:.6rem 1rem; margin-bottom:.2rem; }
     .nav-link.active { background:#E7F4F3; color:var(--ko-primary); font-weight:600; }
-    #main-content { margin-left:250px; padding:2rem; }
     .card-custom { background:white; border:1px solid var(--ko-border); border-radius:12px; padding:2rem; }
     .btn-teal { background:var(--ko-primary); color:white; }
-    @media (max-width:767.98px) { #sidebar { width:100%; min-height:auto; position:relative; border-right:0; border-bottom:1px solid var(--ko-border); } #main-content { margin-left:0; padding:1rem; } }
   </style>
 </head>
 <body>
@@ -128,7 +125,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <div class="mb-4"><h2 class="fw-bold fs-3 mb-1"><?= $id ? 'Edit Obat' : 'Tambah Obat' ?></h2><p class="text-secondary mb-0">Lengkapi Informasi Obat Dibawah Ini</p></div>
   <div class="card-custom">
     <?php tampilPesanAdmin($pesan); ?>
-<form method="post" enctype="multipart/form-data">
+<form method="post" enctype="multipart/form-data" data-admin-submit>
   <?php tokenAdmin(); ?>
 
   <div class="row g-3">
@@ -146,7 +143,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       <label for="gambar_obat" class="form-label fw-semibold">Foto Produk Obat</label>
       <?php fotoSaatIniAdmin($data, 'obat', 'gambar_obat'); ?>
       <input id="gambar_obat" name="gambar_obat" type="file" class="form-control"
-             accept="image/jpeg,image/png,image/webp">
+             accept="image/jpeg,image/png,image/webp"
+             data-admin-file-preview="gambar-obat-preview"
+             data-admin-file-name="gambar-obat-name"
+             data-admin-file-remove="gambar-obat-remove">
+      <div class="mt-2 d-flex align-items-center gap-2">
+        <img id="gambar-obat-preview" class="admin-file-preview d-none" alt="Preview foto obat">
+        <span id="gambar-obat-name" class="small text-secondary"></span>
+        <button type="button" id="gambar-obat-remove" class="btn btn-outline-secondary btn-sm">Batal pilih</button>
+      </div>
     </div>
 
     <?php foreach (array_slice($kolom, 1, null, true) as $nama => [$label, $maks, $baris, $wajib]): ?>

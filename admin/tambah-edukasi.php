@@ -100,10 +100,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       --ko-bg: #F4F8FA;
     }
     body { background: var(--ko-bg); font-family: 'Inter', sans-serif; color: var(--ko-navy); }
-    #sidebar { width: 250px; background: white; min-height: 100vh; position: fixed; border-right: 1px solid var(--ko-border); padding: 1.5rem 1rem; }
     .nav-link { color: var(--ko-secondary); font-weight: 500; border-radius: 10px; padding: 0.6rem 1rem; margin-bottom: 0.2rem; }
     .nav-link.active { background: #E7F4F3; color: var(--ko-primary); font-weight: 600; }
-    #main-content { margin-left: 250px; padding: 2rem; }
     .card-custom { background: white; border: 1px solid var(--ko-border); border-radius: 12px; padding: 2rem; }
     .btn-teal { background: var(--ko-primary); color: white; }
   </style>
@@ -120,7 +118,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
   <div class="card-custom">
     <?php tampilPesanAdmin($pesan); ?>
-  <form method="post" enctype="multipart/form-data">
+  <form method="post" enctype="multipart/form-data" data-admin-submit>
       <?php tokenAdmin(); ?>
       <div class="mb-4">
         <label class="form-label small fw-semibold">Thumbnail Artikel</label>
@@ -214,17 +212,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       };
 
       function handleFile(file) {
-        if (!file || file.size > 5 * 1024 * 1024) return alert('File terlalu besar atau invalid');
+        if (!file || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) return alert('Pilih foto JPG, PNG, atau WEBP maksimal 5 MB.');
+        if (previewImg.dataset.objectUrl) URL.revokeObjectURL(previewImg.dataset.objectUrl);
+        previewImg.dataset.objectUrl = URL.createObjectURL(file);
         fileName.textContent = file.name;
-        previewImg.src = URL.createObjectURL(file);
+        previewImg.src = previewImg.dataset.objectUrl;
         placeholder.classList.add('d-none');
         previewCont.classList.remove('d-none');
       }
       function clearPreview() {
+        if (previewImg.dataset.objectUrl) URL.revokeObjectURL(previewImg.dataset.objectUrl);
+        delete previewImg.dataset.objectUrl;
+        previewImg.removeAttribute('src');
         fileInput.value = '';
+        fileName.textContent = '';
         placeholder.classList.remove('d-none');
         previewCont.classList.add('d-none');
       }
+      window.addEventListener('pagehide', () => {
+        if (previewImg.dataset.objectUrl) URL.revokeObjectURL(previewImg.dataset.objectUrl);
+        delete previewImg.dataset.objectUrl;
+      });
     </script>
 </body>
 </html>
