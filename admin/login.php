@@ -1,47 +1,50 @@
-<?php require_once __DIR__ . '/../includes/functions.php'; ?>
 <?php
 
 require_once __DIR__ . '/../includes/functions.php';
 require_once __DIR__ . '/../includes/auth.php';
+
+header('Cache-Control: no-store');
 
 if (!empty($_SESSION['admin_id'])) {
     header('Location: dashboard.php');
     exit;
 }
 
-$pesanError = '';
+$pesanError = ($_GET['form'] ?? '') === 'kedaluwarsa'
+    ? 'Form sudah dimuat ulang. Silakan masukkan email dan password lagi.'
+    : '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!tokenFormValid()) {
-        $pesanError = 'Form sudah kedaluwarsa. Silakan coba masuk lagi.';
-    } else {
-        require_once __DIR__ . '/../config/koneksi.php';
-
-        $email = trim((string) filter_input(INPUT_POST, 'email'));
-        $password = (string) filter_input(INPUT_POST, 'password');
-
-        $stmt = $koneksi->prepare(
-            'SELECT id, password_hash
-             FROM admins
-             WHERE email = ? AND is_active = 1
-             LIMIT 1'
-        );
-        $stmt->bind_param('s', $email);
-        $stmt->execute();
-        $admin = $stmt->get_result()->fetch_assoc();
-        $stmt->close();
-
-        if ($admin && password_verify($password, $admin['password_hash'])) {
-            session_regenerate_id(true);
-            $_SESSION['admin_id'] = (int) $admin['id'];
-            $_SESSION['token_form'] = bin2hex(random_bytes(32));
-
-            header('Location: dashboard.php');
-            exit;
-        }
-
-        $pesanError = 'Email atau password salah, atau akun tidak aktif.';
+        header('Location: login.php?form=kedaluwarsa', true, 303);
+        exit;
     }
+    require_once __DIR__ . '/../config/koneksi.php';
+
+    $email = trim((string) filter_input(INPUT_POST, 'email'));
+    $password = (string) filter_input(INPUT_POST, 'password');
+
+    $stmt = $koneksi->prepare(
+        'SELECT id, password_hash
+         FROM admins
+         WHERE email = ? AND is_active = 1
+         LIMIT 1'
+    );
+    $stmt->bind_param('s', $email);
+    $stmt->execute();
+    $admin = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
+
+    if ($admin && password_verify($password, $admin['password_hash'])) {
+        session_regenerate_id(true);
+        $_SESSION['admin_id'] = (int) $admin['id'];
+        $_SESSION['token_form'] = bin2hex(random_bytes(32));
+
+        header('Location: dashboard.php');
+        exit;
+    }
+
+    $pesanError = 'Email atau password salah, atau akun tidak aktif.';
 }
 ?>
 <!doctype html>
