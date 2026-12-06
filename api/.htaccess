@@ -1,0 +1,7 @@
+RewriteEngine On
+RewriteBase /KenalObat/api/
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^edukasi(/.*)?$ edukasi.php [QSA,L]
+RewriteRule ^masukan$ masukan.php [QSA,L]
+RewriteRule ^katalog\.php$ katalog.php [QSA,L]
