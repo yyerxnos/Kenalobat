@@ -26,6 +26,7 @@
     <link rel="stylesheet" href="<?= versioned_asset_url('assets/css/style.css') ?>" />
     <link rel="stylesheet" href="/KenalObat/assets/css/animasi.css" />
     <link rel="stylesheet" href="/KenalObat/assets/css/drawer-redesign.css" />
+    <link rel="stylesheet" href="<?= versioned_asset_url('assets/css/hero-autocomplete.css') ?>" />
   </head>
   <body class="home-page">
     <!-- Header dan tombol pembuka sidebar navigasi. -->
@@ -123,18 +124,33 @@
                 name="q"
                 type="search"
                 placeholder="Cari Nama Obat..."
+                autocomplete="off"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded="false"
+                aria-controls="heroSearchDropdown"
               />
               <button type="submit">Cari Obat</button>
+              <div
+                id="heroSearchDropdown"
+                class="hero-search-dropdown"
+                role="listbox"
+                aria-label="Rekomendasi pencarian obat"
+              ></div>
             </form>
           </div>
         </div>
       </section>
       <section class="category-section" id="tentang">
         <div class="container page-shell">
-          <p class="section-kicker">Jelajahi berdasarkan kebutuhan</p>
-          <h2>Kategori Obat</h2>
-          <div id="categoryGrid" class="category-grid" aria-live="polite">
-            <div class="category-item" aria-hidden="true">Memuat kategori...</div>
+          <div class="category-head">
+            <p class="section-kicker">Jelajahi berdasarkan kebutuhan</p>
+            <h2>Kategori Obat</h2>
+          </div>
+          <div class="category-carousel" id="categoryCarousel" role="group" aria-label="Daftar kategori obat" tabindex="0">
+            <div id="categoryGrid" class="category-track" aria-live="polite">
+              <div class="category-item" aria-hidden="true">Memuat kategori...</div>
+            </div>
           </div>
         </div>
       </section>

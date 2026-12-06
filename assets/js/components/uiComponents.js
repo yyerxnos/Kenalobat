@@ -81,19 +81,39 @@ class UIComponents {
   }
 
   // Category card renderer; hanya ikon + nama kategori (tanpa jumlah obat).
-    static renderCategoryCard(item) {
-    const icons = ['bi-capsule', 'bi-prescription2', 'bi-flower1', 'bi-droplet-half'];
-    const icon = icons[Math.abs(Number(item.id) || 0) % icons.length];
+  static renderCategoryCard(item) {
+    const icon = UIComponents.categoryIcon(item);
     const name = UIComponents.escapeHtml(item.nama_kategori || 'Kategori obat');
     const slug = encodeURIComponent(item.slug || '');
-    const count = Number(item.total_obat) || 0;
 
     return `
       <a class="category-item" href="${KO_ASSET_BASE_PATH}/pages/daftar-obat.php?category=${slug}">
         <i class="bi ${icon}" aria-hidden="true"></i>
-        <span>${name}</span>
-        <small>${count} obat</small>
+        <span class="category-name">${name}</span>
       </a>`;
+  }
+
+  // Ikon kategori dipilih dari nama (bukan rotasi id) agar ikon mewakili makna label.
+  static categoryIcon(item) {
+    const name = String((item && item.nama_kategori) || '').toLowerCase();
+    const rules = [
+      [/analgesik|nyeri|sakit kepala|pusing/, 'bi-capsule-pill'],
+      [/antibiotik|infeksi/, 'bi-capsule'],
+      [/antihistamin|alergi|gatal/, 'bi-droplet-half'],
+      [/vitamin|suplemen|multivitamin/, 'bi-prescription2'],
+      [/balsem|salep|krim|topikal|oles/, 'bi-bandaid'],
+      [/batuk|flu|pilek|tenggorokan/, 'bi-lungs'],
+      [/maag|lambung|pencernaan|diare|sembelit/, 'bi-activity'],
+      [/mata|tetes mata/, 'bi-eye'],
+      [/kulit|jerawat|jamur/, 'bi-moisture'],
+      [/demam|penurun panas/, 'bi-thermometer-half'],
+      [/kolesterol|jantung|darah|tekanan/, 'bi-heart-pulse'],
+      [/diabetes|gula/, 'bi-clipboard2-pulse']
+    ];
+    for (const [pattern, icon] of rules) {
+      if (pattern.test(name)) return icon;
+    }
+    return 'bi-capsule';
   }
 
   // Pagination dinamis dari metadata server: { total, page, limit, total_pages }.

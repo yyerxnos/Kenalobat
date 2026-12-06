@@ -24,6 +24,18 @@
 #sidebar.admin-sidebar .admin-logout { margin-top: auto; }
 #sidebar.admin-sidebar .admin-logout .nav-link { width: 100%; text-align: left; }
 
+/* Active state sidebar: satu sumber untuk semua halaman admin */
+#sidebar.admin-sidebar .nav-link {
+  color: var(--ko-admin-secondary);
+  font-weight: 500;
+  border-radius: 10px;
+  padding: 0.6rem 1rem;
+  margin-bottom: 0.2rem;
+}
+#sidebar.admin-sidebar .nav-link:hover { background: #f8fafc; color: var(--ko-admin-navy); }
+#sidebar.admin-sidebar .nav-link.active { background: #E7F4F3; color: var(--ko-admin-primary); font-weight: 600; }
+#sidebar.admin-sidebar .nav-link:focus-visible { outline: 2px solid var(--ko-admin-primary); outline-offset: 2px; }
+
 #main-content {
   min-width: 0;
   max-width: 100%;

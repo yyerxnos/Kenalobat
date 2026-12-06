@@ -81,6 +81,180 @@ class AppController {
   }
 
   // ---------------------------------------------------------------
+  // Section Kategori Obat di Beranda: carousel horizontal + autoplay
+  // Semua kategori dari API dirender apa adanya (tanpa batas jumlah,
+  // tanpa duplikasi data). Track memakai scroll native sehingga drag,
+  // swipe, dan keyboard tetap ditangani browser.
+  // ---------------------------------------------------------------
+  static setupHomeCategories(container, categories) {
+    if (AppController.categoryCarousel) {
+      AppController.categoryCarousel.destroy();
+      AppController.categoryCarousel = null;
+    }
+
+    const items = Array.isArray(categories) ? categories : [];
+    container.classList.toggle('is-empty', !items.length);
+    if (!items.length) {
+      container.innerHTML = UIComponents.renderEmptyState(
+        'Belum ada kategori obat',
+        'Kategori akan tampil di sini setelah tersedia.'
+      );
+      return;
+    }
+
+    container.innerHTML = items.map(item => UIComponents.renderCategoryCard(item)).join('');
+
+    const carousel = document.querySelector('#categoryCarousel');
+    if (!carousel) return;
+
+    AppController.categoryCarousel = AppController.createCategoryCarousel({
+      carousel,
+      track: container
+    });
+  }
+
+  // Carousel kategori: satu baris horizontal, geser manual (wheel/touch/drag/keyboard).
+  // Tanpa autoplay, tanpa clone, tanpa infinite loop.
+  static createCategoryCarousel({ carousel, track }) {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const state = { dragging: false, dragMoved: false, pointerId: null, startX: 0, startLeft: 0, autoScroll: true, frameId: null, lastTime: null };
+    const DRAG_THRESHOLD = 6;
+    const SPEED = 30; // px/s
+    let timeoutId = null;
+
+    // Clone for infinite loop
+    const items = Array.from(track.querySelectorAll('.category-item'));
+    const isScrollable = track.scrollWidth > carousel.clientWidth;
+    
+    if (isScrollable && !reduced.matches) {
+      items.forEach(item => {
+        const clone = item.cloneNode(true);
+        clone.setAttribute('aria-hidden', 'true');
+        clone.classList.add('category-clone');
+        track.appendChild(clone);
+      });
+    }
+
+    const animate = (time) => {
+      if (!state.autoScroll || reduced.matches) return;
+      if (state.lastTime !== null) {
+        const delta = (time - state.lastTime) / 1000 * SPEED;
+        carousel.scrollLeft += delta;
+        if (carousel.scrollLeft >= track.scrollWidth / 2) {
+          carousel.scrollLeft -= track.scrollWidth / 2;
+        }
+      }
+      state.lastTime = time;
+      state.frameId = requestAnimationFrame(animate);
+    };
+
+    if (isScrollable && !reduced.matches) {
+      state.frameId = requestAnimationFrame(animate);
+    }
+
+    const pauseAutoScroll = () => {
+      state.autoScroll = false;
+      if (state.frameId) cancelAnimationFrame(state.frameId);
+      if (timeoutId) clearTimeout(timeoutId);
+    };
+
+    const resumeAutoScroll = () => {
+      timeoutId = setTimeout(() => {
+        state.autoScroll = true;
+        state.lastTime = null;
+        state.frameId = requestAnimationFrame(animate);
+      }, 3000);
+    };
+
+    const onPointerDown = (event) => {
+      if (event.pointerType !== 'mouse' || event.button !== 0) return;
+      pauseAutoScroll();
+      state.dragging = false;
+      state.dragMoved = false;
+      state.pointerId = event.pointerId;
+      state.startX = event.clientX;
+      state.startLeft = carousel.scrollLeft;
+    };
+
+    const onPointerMove = (event) => {
+      if (state.pointerId === null || event.pointerId !== state.pointerId) return;
+      const delta = event.clientX - state.startX;
+      if (!state.dragMoved && Math.abs(delta) < DRAG_THRESHOLD) return;
+      if (!state.dragMoved) {
+        state.dragMoved = true;
+        state.dragging = true;
+        track.classList.add('is-dragging');
+        if (carousel.setPointerCapture) {
+          try { carousel.setPointerCapture(state.pointerId); } catch (err) {}
+        }
+      }
+      carousel.scrollLeft = state.startLeft - delta;
+    };
+
+    const endDrag = () => {
+      if (state.pointerId === null) return;
+      if (carousel.hasPointerCapture && carousel.hasPointerCapture(state.pointerId)) {
+        carousel.releasePointerCapture(state.pointerId);
+      }
+      state.pointerId = null;
+      state.dragging = false;
+      track.classList.remove('is-dragging');
+      window.setTimeout(() => { state.dragMoved = false; }, 0);
+      resumeAutoScroll();
+    };
+
+    const onClickCapture = (event) => {
+      if (!state.dragMoved) return;
+      event.preventDefault();
+      event.stopPropagation();
+    };
+
+    const onKeyDown = (event) => {
+      pauseAutoScroll();
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        carousel.scrollBy({ left: 50, behavior: 'smooth' });
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        carousel.scrollBy({ left: -50, behavior: 'smooth' });
+      }
+      resumeAutoScroll();
+    };
+
+    carousel.addEventListener('pointerdown', onPointerDown);
+    carousel.addEventListener('pointermove', onPointerMove);
+    carousel.addEventListener('pointerup', endDrag);
+    carousel.addEventListener('pointercancel', endDrag);
+    carousel.addEventListener('pointerleave', endDrag);
+    carousel.addEventListener('click', onClickCapture, true);
+    carousel.addEventListener('keydown', onKeyDown);
+    
+    // Lifecycle visibility
+    const onVisibilityChange = () => {
+      if (document.hidden) pauseAutoScroll();
+      else resumeAutoScroll();
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    return {
+      destroy() {
+        if (state.frameId) cancelAnimationFrame(state.frameId);
+        if (timeoutId) clearTimeout(timeoutId);
+        carousel.removeEventListener('pointerdown', onPointerDown);
+        carousel.removeEventListener('pointermove', onPointerMove);
+        carousel.removeEventListener('pointerup', endDrag);
+        carousel.removeEventListener('pointercancel', endDrag);
+        carousel.removeEventListener('pointerleave', endDrag);
+        carousel.removeEventListener('click', onClickCapture, true);
+        carousel.removeEventListener('keydown', onKeyDown);
+        document.removeEventListener('visibilitychange', onVisibilityChange);
+        track.classList.remove('is-dragging');
+        track.querySelectorAll('.category-clone').forEach(el => el.remove());
+      }
+    };
+  }
+
+  // ---------------------------------------------------------------
   // Navigasi sidebar (perilaku lama dipertahankan)
   // ---------------------------------------------------------------
   static initSidebarNavigation() {
@@ -106,23 +280,269 @@ class AppController {
   // ---------------------------------------------------------------
   // 1. BERANDA
   // ---------------------------------------------------------------
-    static async initHome() {
+  // Hero Search Autocomplete: dropdown rekomendasi dari API katalog (bukan mock).
+  static initHeroSearch() {
+    const form = document.querySelector('.hero-search');
+    const input = document.getElementById('home-search');
+    const dropdown = document.getElementById('heroSearchDropdown');
+    if (!form || !input || !dropdown) return;
+
+    const MIN_CHARS = 2;
+    const DEBOUNCE_MS = 300;
+    const MAX_RESULTS = 5;
+
+    let timer = null;
+    let controller = null;
+    let sequence = 0;
+    let results = [];
+    let activeIndex = -1;
+
+    const isOpen = () => dropdown.classList.contains('is-open');
+
+    const setExpanded = state => {
+      input.setAttribute('aria-expanded', state ? 'true' : 'false');
+    };
+
+    const clearActive = () => {
+      activeIndex = -1;
+      results.forEach((_, i) => {
+        const node = dropdown.querySelector(`#hero-search-option-${i}`);
+        if (node) {
+          node.classList.remove('is-active');
+          node.setAttribute('aria-selected', 'false');
+        }
+      });
+      input.removeAttribute('aria-activedescendant');
+    };
+
+    const close = () => {
+      dropdown.classList.remove('is-open');
+      setExpanded(false);
+      clearActive();
+    };
+
+    const open = () => {
+      dropdown.classList.add('is-open');
+      setExpanded(true);
+    };
+
+    const clearDropdown = () => {
+      dropdown.textContent = '';
+      results = [];
+      activeIndex = -1;
+      input.removeAttribute('aria-activedescendant');
+    };
+
+    const abortPending = () => {
+      if (controller) {
+        controller.abort();
+        controller = null;
+      }
+    };
+
+    const renderState = (message, kind) => {
+      clearDropdown();
+      const box = document.createElement('div');
+      box.className = kind === 'error' ? 'hero-search-state is-error' : 'hero-search-state';
+      box.setAttribute('role', 'status');
+      if (kind === 'loading') {
+        const spinner = document.createElement('span');
+        spinner.className = 'hero-search-spinner';
+        spinner.setAttribute('aria-hidden', 'true');
+        box.appendChild(spinner);
+      }
+      const text = document.createElement('span');
+      text.textContent = message;
+      box.appendChild(text);
+      dropdown.appendChild(box);
+      open();
+    };
+
+    // Highlight kata kunci memakai node <mark> yang dibuat via DOM, bukan innerHTML.
+    const buildTitle = (name, keyword) => {
+      const wrapper = document.createElement('span');
+      wrapper.className = 'option-name';
+      const lowerName = name.toLowerCase();
+      const lowerKey = keyword.toLowerCase();
+      const at = lowerKey ? lowerName.indexOf(lowerKey) : -1;
+
+      if (at < 0 || !lowerKey) {
+        wrapper.textContent = name;
+        return wrapper;
+      }
+
+      wrapper.appendChild(document.createTextNode(name.slice(0, at)));
+      const mark = document.createElement('mark');
+      mark.textContent = name.slice(at, at + keyword.length);
+      wrapper.appendChild(mark);
+      wrapper.appendChild(document.createTextNode(name.slice(at + keyword.length)));
+      return wrapper;
+    };
+
+    const renderOptions = (items, keyword) => {
+      clearDropdown();
+      if (!items.length) {
+        renderState('Tidak ada obat yang cocok dengan pencarian Anda.', 'empty');
+        return;
+      }
+
+      results = items.slice(0, MAX_RESULTS);
+      results.forEach((item, index) => {
+        const option = document.createElement('a');
+        option.className = 'hero-search-option';
+        option.id = `hero-search-option-${index}`;
+        option.setAttribute('role', 'option');
+        option.setAttribute('aria-selected', 'false');
+        option.href = `${CONFIG.ASSET_BASE_PATH}/pages/detail-obat.php?id=${encodeURIComponent(item.id)}`;
+
+        option.appendChild(buildTitle(String(item.nama_obat || ''), keyword));
+
+        const category = document.createElement('span');
+        category.className = 'option-category';
+        category.textContent = String(item.nama_kategori || 'Tanpa kategori');
+        option.appendChild(category);
+
+        const desc = String(item.deskripsi_singkat || '').trim();
+        if (desc) {
+          const p = document.createElement('p');
+          p.className = 'option-desc';
+          p.textContent = desc;
+          option.appendChild(p);
+        }
+
+        option.addEventListener('mousedown', event => event.preventDefault());
+        dropdown.appendChild(option);
+      });
+
+      open();
+    };
+
+    const fetchSuggestions = async keyword => {
+      const token = ++sequence;
+      abortPending();
+      controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+
+      renderState('Mencari obat...', 'loading');
+
+      const res = await MedicineService.getAll({
+        search: keyword,
+        limit: MAX_RESULTS,
+        signal: controller ? controller.signal : null
+      });
+
+      // Response usang: keyword sudah berganti atau request dibatalkan.
+      if (token !== sequence || input.value.trim() !== keyword) return;
+
+      const aborted = !res.success && res.error && res.error.kind === 'aborted';
+      if (aborted) return;
+
+      if (!res.success) {
+        renderState('Pencarian belum dapat dilakukan. Silakan coba kembali.', 'error');
+        return;
+      }
+
+      renderOptions(res.data, keyword);
+    };
+
+    const schedule = () => {
+      const keyword = input.value.trim();
+      clearTimeout(timer);
+
+      if (keyword.length < MIN_CHARS) {
+        abortPending();
+        sequence += 1;
+        clearDropdown();
+        close();
+        return;
+      }
+
+      timer = setTimeout(() => fetchSuggestions(keyword), DEBOUNCE_MS);
+    };
+
+    input.addEventListener('input', () => {
+      if (!input.value.trim()) {
+        clearTimeout(timer);
+        abortPending();
+        sequence += 1;
+        clearDropdown();
+        close();
+        return;
+      }
+      schedule();
+    });
+
+    input.addEventListener('focus', () => {
+      if (results.length) open();
+    });
+
+    input.addEventListener('keydown', event => {
+      if (event.key === 'Escape') {
+        if (isOpen()) {
+          event.preventDefault();
+          close();
+        }
+        return;
+      }
+
+      if (!isOpen() || !results.length) return;
+
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        const step = event.key === 'ArrowDown' ? 1 : -1;
+        const next = activeIndex + step;
+        activeIndex = next < 0 ? results.length - 1 : next >= results.length ? 0 : next;
+
+        results.forEach((_, i) => {
+          const node = dropdown.querySelector(`#hero-search-option-${i}`);
+          if (!node) return;
+          const on = i === activeIndex;
+          node.classList.toggle('is-active', on);
+          node.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        input.setAttribute('aria-activedescendant', `hero-search-option-${activeIndex}`);
+        return;
+      }
+
+      if (event.key === 'Enter' && activeIndex >= 0) {
+        const target = dropdown.querySelector(`#hero-search-option-${activeIndex}`);
+        if (target) {
+          event.preventDefault();
+          window.location.href = target.href;
+        }
+      }
+    });
+
+    // Tab keluar dari input menutup dropdown tanpa memblokir navigasi normal.
+    input.addEventListener('blur', () => {
+      setTimeout(() => {
+        if (!form.contains(document.activeElement)) close();
+      }, 120);
+    });
+
+    document.addEventListener('click', event => {
+      if (!form.contains(event.target)) close();
+    });
+  }
+
+  static async initHome() {
+    AppController.initHeroSearch();
     const categoryGrid = document.querySelector('#categoryGrid');
     const medicineGrid = document.querySelector('#featuredMedicineGrid');
 
     if (categoryGrid) {
+      if (AppController.categoryCarousel) {
+        AppController.categoryCarousel.destroy();
+        AppController.categoryCarousel = null;
+      }
       categoryGrid.innerHTML = UIComponents.renderCategorySkeleton(CONFIG.HOME_CATEGORY_LIMIT);
       const res = await CategoryService.getAll();
 
       if (!res.success) {
         AppController.renderFailure(res, categoryGrid, () => AppController.initHome());
       } else if (!res.data.length) {
-        categoryGrid.innerHTML = AppController.renderEmptyBlock('category');
+        AppController.setupHomeCategories(categoryGrid, []);
       } else {
-        categoryGrid.innerHTML = res.data
-          .slice(0, CONFIG.HOME_CATEGORY_LIMIT)
-          .map(item => UIComponents.renderCategoryCard(item))
-          .join('');
+        AppController.setupHomeCategories(categoryGrid, res.data);
       }
     }
 
@@ -158,11 +578,14 @@ class AppController {
     const activeCategory = document.querySelector('#activeCategory');
     const filterToggle = document.querySelector('#filterToggle');
     const filterPanel = document.querySelector('#categoryFilterPanel');
-    const filterOptions = document.querySelector('#categoryFilterOptions');
+    const filterCategory = document.querySelector('#filterCategory');
+    const filterSort = document.querySelector('#filterSort');
+    const resetFilter = document.querySelector('#resetFilter');
 
     const params = new URLSearchParams(window.location.search);
     let category = (params.get('category') || 'all').trim().toLowerCase();
     let currentPage = Math.max(1, Number(params.get('page')) || 1);
+    let sortOrder = String(params.get('sort') || 'asc').toLowerCase() === 'desc' ? 'desc' : 'asc';
     let categories = [];
 
     if (searchInput && params.has('q')) searchInput.value = params.get('q');
@@ -174,10 +597,29 @@ class AppController {
       if (query) nextParams.set('q', query); else nextParams.delete('q');
       if (category && category !== 'all') nextParams.set('category', category); else nextParams.delete('category');
       if (currentPage > 1) nextParams.set('page', String(currentPage)); else nextParams.delete('page');
+      if (sortOrder && sortOrder !== 'asc') nextParams.set('sort', sortOrder); else nextParams.delete('sort');
       const queryString = nextParams.toString();
       const url = `${window.location.pathname}${queryString ? `?${queryString}` : ''}`;
       if (push) window.location.href = url;
       else window.history.replaceState({}, '', url);
+    };
+
+    // Panel filter di-anchor ke wrapper tombol (.filter-control), bukan ke baris pencarian.
+    // Posisi horizontal dihitung ulang setiap kali panel dibuka agar tetap di dalam viewport.
+    const PANEL_MARGIN = 16;
+    const clampFilterPanel = () => {
+      if (!filterPanel || filterPanel.hidden) return;
+      const host = filterPanel.offsetParent || filterPanel.parentElement;
+      if (!host) return;
+      filterPanel.style.left = '';
+      filterPanel.style.right = '';
+      const hostRect = host.getBoundingClientRect();
+      const panelRect = filterPanel.getBoundingClientRect();
+      const maxLeft = window.innerWidth - PANEL_MARGIN - panelRect.width;
+      const desiredLeft = hostRect.right - panelRect.width;
+      const clampedLeft = Math.max(PANEL_MARGIN, Math.min(desiredLeft, maxLeft));
+      filterPanel.style.left = `${Math.round(clampedLeft - hostRect.left)}px`;
+      filterPanel.style.right = 'auto';
     };
 
     const renderActiveCategory = () => {
@@ -186,50 +628,90 @@ class AppController {
       if (!selected || category === 'all') {
         activeCategory.hidden = true;
         activeCategory.innerHTML = '';
+        clampFilterPanel();
         return;
       }
       activeCategory.hidden = false;
       activeCategory.innerHTML = `Kategori: <strong>${escapeHtml(selected.nama_kategori)}</strong> <a href="${window.location.pathname}${searchInput && searchInput.value.trim() ? `?q=${encodeURIComponent(searchInput.value.trim())}` : ''}">Hapus filter</a>`;
+      clampFilterPanel();
     };
 
-    const renderFilterOptions = () => {
-      if (!filterOptions) return;
-      const all = `<button type="button" class="category-filter-option${category === 'all' ? ' is-active' : ''}" role="menuitem" data-category-slug="all">Semua Kategori</button>`;
-      const rest = categories.filter(item => item.slug).map(item => `<button type="button" class="category-filter-option${String(item.slug).toLowerCase() === category ? ' is-active' : ''}" role="menuitem" data-category-slug="${escapeHtml(item.slug)}">${escapeHtml(item.nama_kategori)}</button>`);
-      filterOptions.innerHTML = [all, ...rest].join('');
+    // Isi <select> kategori dari data API. Semua kategori ditampilkan (tidak ada yang disembunyikan).
+    const populateCategoryFilter = () => {
+      if (!filterCategory) return;
+      filterCategory.innerHTML = '<option value="all">Semua Kategori</option>';
+      categories.forEach(item => {
+        if (!item.slug) return;
+        const opt = document.createElement('option');
+        opt.value = String(item.slug).toLowerCase();
+        opt.textContent = item.nama_kategori || item.slug;
+        filterCategory.appendChild(opt);
+      });
+      filterCategory.value = category || 'all';
+      if (filterSort) filterSort.value = sortOrder;
     };
 
     // Kategori untuk filter: kegagalan tidak memblokir daftar obat.
     const categoryRes = await CategoryService.getAll();
     if (categoryRes.success) categories = categoryRes.data;
-    renderFilterOptions();
+    populateCategoryFilter();
     renderActiveCategory();
 
+    // Kontrol panel filter (di dalam scope initCatalog agar state tersedia).
+    filterCategory?.addEventListener('change', (e) => {
+      category = String(e.target.value || 'all').trim().toLowerCase();
+      currentPage = 1;
+      syncUrl();
+      renderActiveCategory();
+      render();
+    });
+
+    filterSort?.addEventListener('change', (e) => {
+      sortOrder = e.target.value === 'desc' ? 'desc' : 'asc';
+      currentPage = 1;
+      syncUrl();
+      render();
+    });
+
+    resetFilter?.addEventListener('click', () => {
+      category = 'all';
+      sortOrder = 'asc';
+      currentPage = 1;
+      if (searchInput) searchInput.value = '';
+      if (filterCategory) filterCategory.value = 'all';
+      if (filterSort) filterSort.value = 'asc';
+      syncUrl();
+      renderActiveCategory();
+      render();
+    });
+
+
+    // Kontrol buka/tutup panel filter + penutupan di luar panel dan via Escape.
     if (filterToggle && filterPanel) {
-      filterToggle.addEventListener('click', () => {
-        const isOpen = filterToggle.getAttribute('aria-expanded') === 'true';
-        filterToggle.setAttribute('aria-expanded', String(!isOpen));
+      filterToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = filterPanel.hidden === false;
         filterPanel.hidden = isOpen;
+        filterToggle.setAttribute('aria-expanded', String(!isOpen));
+        if (!isOpen) clampFilterPanel();
       });
-      filterPanel.addEventListener('click', event => {
-        const option = event.target.closest('[data-category-slug]');
-        if (!option) return;
-        category = String(option.dataset.categorySlug || 'all').toLowerCase();
-        currentPage = 1;
-        filterToggle.setAttribute('aria-expanded', 'false');
-        filterPanel.hidden = true;
-        renderFilterOptions();
-        renderActiveCategory();
-        syncUrl();
-        render();
-      });
-      filterPanel.addEventListener('keydown', event => {
-        if (event.key === 'Escape') {
-          filterToggle.setAttribute('aria-expanded', 'false');
+
+      document.addEventListener('click', (e) => {
+        if (!filterToggle.contains(e.target) && !filterPanel.contains(e.target)) {
           filterPanel.hidden = true;
+          filterToggle.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && filterPanel.hidden === false) {
+          filterPanel.hidden = true;
+          filterToggle.setAttribute('aria-expanded', 'false');
           filterToggle.focus();
         }
       });
+
+      window.addEventListener('resize', () => { if (filterPanel.hidden === false) clampFilterPanel(); });
     }
 
     let paginationHost = document.querySelector('.pagination-wrap');
@@ -254,7 +736,8 @@ class AppController {
         search: query,
         category,
         page: currentPage,
-        limit: CONFIG.PAGE_SIZE || 6
+        limit: CONFIG.PAGE_SIZE || 6,
+        sort: sortOrder
       });
 
       if (!res.success) {

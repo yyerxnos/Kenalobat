@@ -59,9 +59,26 @@
               <i class="bi bi-sliders2" aria-hidden="true"></i>
               <span>Filter</span>
             </button>
-            <div id="categoryFilterPanel" class="category-filter-panel" role="menu" aria-labelledby="filterToggle" hidden>
-              <p class="filter-panel-title">Kategori obat</p>
-              <div id="categoryFilterOptions" class="category-filter-options" role="group" aria-label="Pilihan kategori"></div>
+            <div id="categoryFilterPanel" class="filter-panel" hidden>
+              <div class="filter-header">
+                <div class="filter-title"><i class="bi bi-funnel"></i> Filter Obat</div>
+                <button id="resetFilter" type="button" class="btn-reset">Reset Filter</button>
+              </div>
+              <div class="filter-body">
+                <div class="filter-group">
+                  <label for="filterCategory">Kategori Obat</label>
+                  <select id="filterCategory" class="form-select">
+                    <option value="">Semua Kategori</option>
+                  </select>
+                </div>
+                <div class="filter-group">
+                  <label for="filterSort">Urutkan Berdasarkan</label>
+                  <select id="filterSort" class="form-select">
+                    <option value="asc">Nama Obat (A-Z)</option>
+                    <option value="desc">Nama Obat (Z-A)</option>
+                  </select>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -69,7 +86,7 @@
       </div>
     </section>
 
-    <section class="container page-shell">
+    <section class="container page-shell catalog-content-section">
       <div id="medicineGrid" class="medicine-grid" aria-live="polite"></div>
 
       <div id="emptyState" class="empty-state d-none" role="status"></div>

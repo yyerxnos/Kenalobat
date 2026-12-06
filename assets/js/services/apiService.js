@@ -28,7 +28,7 @@ function koMedicineImage(item) {
 // Medicine Service
 // -------------------------------------------------------------
 class MedicineService {
-  // params: { search, category (slug), page, limit, featured }
+  // params: { search, category (slug), page, limit, featured, popular, sort, signal }
     static async getAll(params = {}) {
     const query = { aksi: 'daftar' };
 
@@ -38,8 +38,13 @@ class MedicineService {
     if (params.limit) query.limit = params.limit;
     if (params.featured) query.featured = 1;
     if (params.popular) query.urut = 'populer';
+    if (params.sort === 'desc') query.urut = 'nama_desc';
+    if (params.sort === 'asc') query.urut = 'nama_asc';
 
-    const result = await DataRepository.list('/katalog.php', { query });
+    const result = await DataRepository.list('/katalog.php', {
+      query,
+      signal: params.signal || null
+    });
     if (!result.success) return result;
 
     return {
@@ -144,6 +149,51 @@ class EducationService {
 }
 
 // -------------------------------------------------------------
+// Feedback Service
+// -------------------------------------------------------------
+class FeedbackService {
+  static async submit(payload) {
+    return DataRepository.request('/masukan', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }).then(body => ({ success: true, data: body.data }))
+      .catch(err => DataRepository.failure(err));
+  }
+
+  static async getAll(params = {}) {
+    const query = {};
+    if (params.page) query.page = params.page;
+    if (params.limit) query.limit = params.limit;
+    if (params.q) query.q = params.q;
+    if (params.jenis) query.jenis = params.jenis;
+    if (params.status) query.status = params.status;
+
+    return DataRepository.list('/masukan', { query });
+  }
+
+  static async getById(id) {
+    return DataRepository.item(`/masukan/${encodeURIComponent(id)}`);
+  }
+
+  static async updateStatus(id, status) {
+    return DataRepository.request(`/masukan/${encodeURIComponent(id)}/status`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status })
+    }).then(body => ({ success: true, data: body.data }))
+      .catch(err => DataRepository.failure(err));
+  }
+
+  static async archive(id) {
+    return DataRepository.request(`/masukan/${encodeURIComponent(id)}/archive`, {
+      method: 'POST'
+    }).then(body => ({ success: true, data: body.data }))
+      .catch(err => DataRepository.failure(err));
+  }
+}
+
+// -------------------------------------------------------------
 // Dashboard Service (dipakai halaman admin berbasis JS, bukan halaman publik)
 // -------------------------------------------------------------
 class DashboardService {
@@ -156,5 +206,6 @@ if (typeof window !== 'undefined') {
   window.MedicineService = MedicineService;
   window.CategoryService = CategoryService;
   window.EducationService = EducationService;
+  window.FeedbackService = FeedbackService;
   window.DashboardService = DashboardService;
 }

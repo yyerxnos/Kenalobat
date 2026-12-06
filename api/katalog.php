@@ -56,9 +56,13 @@ function daftarKatalog(mysqli $db): never
     $halaman = max(1, (int) (filter_input(INPUT_GET, 'page', FILTER_VALIDATE_INT) ?: 1));
     $perHalaman = min(6, max(1, (int) (filter_input(INPUT_GET, 'limit', FILTER_VALIDATE_INT) ?: 6)));
 
-    $urutan = teksKatalog('urut', 20) === 'populer'
-        ? 'o.jumlah_dilihat DESC, o.id ASC'
-        : 'o.id ASC';
+    $urut = teksKatalog('urut', 20);
+    $urutan = match ($urut) {
+        'populer' => 'o.jumlah_dilihat DESC, o.id ASC',
+        'nama_desc' => 'o.nama_obat DESC, o.id ASC',
+        'nama_asc' => 'o.nama_obat ASC, o.id ASC',
+        default => 'o.id ASC',
+    };
 
     $dari = ' FROM obat AS o JOIN kategori_obat AS k ON k.id = o.kategori_id';
     $syarat = [];

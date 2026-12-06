@@ -39,6 +39,19 @@ class DataRepository {
     const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
     const timer = controller ? setTimeout(() => controller.abort(), timeout) : null;
 
+    // Sinyal opsional dari pemanggil (mis. autocomplete) agar request lama bisa dibatalkan.
+    const externalSignal = options.signal && typeof options.signal.addEventListener === 'function' ? options.signal : null;
+    const relayAbort = () => {
+      if (controller) controller.abort();
+    };
+    if (controller && externalSignal) {
+      if (externalSignal.aborted) relayAbort();
+      else externalSignal.addEventListener('abort', relayAbort, { once: true });
+    }
+    const detachSignal = () => {
+      if (externalSignal) externalSignal.removeEventListener('abort', relayAbort);
+    };
+
     let response;
     try {
       response = await fetch(url, {
@@ -48,10 +61,15 @@ class DataRepository {
       });
     } catch (err) {
       if (timer) clearTimeout(timer);
+      detachSignal();
+      if (externalSignal && externalSignal.aborted) {
+        throw new ApiError('aborted', 'Permintaan dibatalkan.', { url });
+      }
       const isAbort = err && err.name === 'AbortError';
       throw new ApiError(isAbort ? 'timeout' : 'network', KO_HTTP_ERROR_MESSAGES[isAbort ? 'timeout' : 'network'], { url });
     }
     if (timer) clearTimeout(timer);
+    detachSignal();
 
     // 404 hanya dianggap "data tidak ditemukan" bila server benar-benar menjawab JSON.
     // 404 HTML berarti endpoint belum tersedia -> itu error, bukan data kosong.
@@ -107,7 +125,7 @@ class DataRepository {
   }
 
   // Daftar data dengan metadata pagination wajib.
-  static async list(endpoint, { query = {}, requireMeta = true } = {}) {
+  static async list(endpoint, { query = {}, requireMeta = true, signal = null } = {}) {
     const search = new URLSearchParams();
     Object.entries(query).forEach(([key, value]) => {
       if (value === undefined || value === null || value === '') return;
@@ -116,7 +134,7 @@ class DataRepository {
     const suffix = search.toString() ? `?${search.toString()}` : '';
 
     try {
-      const body = await DataRepository.request(`${endpoint}${suffix}`);
+      const body = await DataRepository.request(`${endpoint}${suffix}`, signal ? { signal } : {});
       if (!Array.isArray(body.data)) {
         throw new ApiError('contract', KO_HTTP_ERROR_MESSAGES.contract, { endpoint, reason: 'data-not-array' });
       }

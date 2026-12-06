@@ -28,6 +28,45 @@
     <link rel="stylesheet" href="/KenalObat/assets/css/drawer-redesign.css" />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <style>
+      .team-avatar {
+        width: 64px;
+        height: 64px;
+        background: #E7F4F3;
+        color: #14B8A6;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 1.5rem;
+        border-radius: 50%;
+        margin-bottom: 1rem;
+      }
+      .team-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border: 1px solid #E2E8F0;
+      }
+      .team-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.05) !important;
+      }
+      .feedback-form-container {
+        max-width: 800px;
+        margin: 0 auto;
+      }
+      .form-control:focus, .form-select:focus {
+        border-color: #14B8A6;
+        box-shadow: 0 0 0 0.25rem rgba(20, 184, 166, 0.1);
+      }
+      .btn-teal {
+        background-color: #14B8A6;
+        color: white;
+      }
+      .btn-teal:hover {
+        background-color: #0D9488;
+        color: white;
+      }
+    </style>
   </head>
   <body class="tentang-page">
     <?php include '../includes/header.php'; ?>
@@ -53,27 +92,14 @@
       <div class="offcanvas-body">
         <p class="drawer-caption">Menu utama</p>
         <nav class="drawer-nav">
-          <a href="../index.php"
-            ><i class="bi bi-house-door" aria-hidden="true"></i
-            ><span>Beranda</span></a
-          ><a href="/KenalObat/pages/daftar-obat.php"
-            ><i class="bi bi-capsule" aria-hidden="true"></i
-            ><span>Daftar Obat</span></a
-          ><a href="/KenalObat/pages/edukasi.php"
-            ><i class="bi bi-book" aria-hidden="true"></i
-            ><span>Edukasi</span></a
-          ><a class="is-current" href="/KenalObat/pages/tentang.php" aria-current="page"
-            ><i class="bi bi-info-circle" aria-hidden="true"></i
-            ><span>Tentang</span></a
-          >
+          <a href="../index.php"><i class="bi bi-house-door" aria-hidden="true"></i><span>Beranda</span></a>
+          <a href="/KenalObat/pages/daftar-obat.php"><i class="bi bi-capsule" aria-hidden="true"></i><span>Daftar Obat</span></a>
+          <a href="/KenalObat/pages/edukasi.php"><i class="bi bi-book" aria-hidden="true"></i><span>Edukasi</span></a>
+          <a class="is-current" href="/KenalObat/pages/tentang.php" aria-current="page"><i class="bi bi-info-circle" aria-hidden="true"></i><span>Tentang</span></a>
         </nav>
-        <a class="drawer-login" href="/KenalObat/admin/login.php"
-          ><i class="bi bi-person" aria-hidden="true"></i
-          ><span>Login Admin</span></a
-        >
+        <a class="drawer-login" href="/KenalObat/admin/login.php"><i class="bi bi-person" aria-hidden="true"></i><span>Login Admin</span></a>
         <div class="drawer-note">
-          <i class="bi bi-shield-check" aria-hidden="true"></i
-          ><span>Informasi untuk edukasi, bukan diagnosis.</span>
+          <i class="bi bi-shield-check" aria-hidden="true"></i><span>Informasi untuk edukasi, bukan diagnosis.</span>
         </div>
       </div>
     </div>
@@ -131,7 +157,7 @@
             </div>
             <div class="col-lg-6">
               <div class="about-img-frame position-relative">
-                <img src="/KenalObat/assets/edukasi-hero.webp" alt="Edukasi Kesehatan" class="img-fluid rounded-4 shadow-sm" style="height: 350px; width: 100%; object-fit: cover;">
+                <img src="/KenalObat/assets/tentang-feature.webp" alt="Edukasi Literasi Obat" class="img-fluid rounded-4 shadow-sm" style="height: 350px; width: 100%; object-fit: cover;">
               </div>
             </div>
           </div>
@@ -171,6 +197,94 @@
         </div>
       </section>
 
+      <!-- Section Tim Pengembang -->
+      <section class="py-5 bg-white">
+        <div class="container page-shell py-lg-4">
+          <div class="text-center mb-5">
+            <span class="section-kicker text-teal">BEHIND KENALOBAT</span>
+            <h2 class="h2 text-dark-navy fw-bold mb-3">Tim Pengembang</h2>
+            <p class="text-secondary max-w-700 mx-auto">
+              KenalObat dikembangkan melalui kolaborasi sembilan individu yang memiliki tujuan bersama untuk menghadirkan informasi obat yang mudah dipahami dan diakses masyarakat.
+            </p>
+          </div>
+
+          <div class="row g-4">
+            <?php 
+            $team = [
+              'Syafi\'i Nur', 'M. Fasya Ihsani', 'Raditya Kurniawan Cahyano', 
+              'Rafa Raysha Lesmana', 'Rayhanda Wahab', 'Dwi Rahmat Dani', 
+              'Kevin Agustian', 'Tyo Ismail Liandri', 'Aldi'
+            ];
+            foreach ($team as $member): 
+              $initials = '';
+              foreach (explode(' ', $member) as $word) $initials .= strtoupper($word[0]);
+              $initials = substr($initials, 0, 2);
+            ?>
+              <div class="col-12 col-sm-6 col-md-4">
+                <div class="team-card bg-white p-4 rounded-4 text-center h-100">
+                  <div class="team-avatar mx-auto"><?= $initials ?></div>
+                  <h4 class="h6 fw-bold text-dark-navy mb-0"><?= $member ?></h4>
+                </div>
+              </div>
+            <?php endforeach; ?>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section Kritik dan Saran -->
+      <section class="py-5 bg-soft-neutral border-top">
+        <div class="container page-shell py-lg-4">
+          <div class="text-center mb-5">
+            <h2 class="h2 text-dark-navy fw-bold mb-3">Suara Anda Berarti Bagi Kami</h2>
+            <p class="text-secondary max-w-700 mx-auto">
+              Kritik dan saran Anda membantu kami mengembangkan KenalObat menjadi platform informasi dan edukasi obat yang lebih baik.
+            </p>
+          </div>
+
+          <div class="feedback-form-container">
+            <div class="bg-white p-4 p-md-5 rounded-4 shadow-sm border">
+              <div id="feedback-alert" class="d-none"></div>
+              
+              <form id="feedback-form">
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label for="nama" class="form-label fw-semibold small">Nama (Opsional)</label>
+                    <input type="text" class="form-control" id="nama" name="nama" placeholder="Masukkan nama Anda">
+                  </div>
+                  <div class="col-md-6">
+                    <label for="email" class="form-label fw-semibold small">Email (Opsional)</label>
+                    <input type="email" class="form-control" id="email" name="email" placeholder="email@contoh.com">
+                  </div>
+                  <div class="col-12">
+                    <label for="jenis" class="form-label fw-semibold small">Jenis Masukan <span class="text-danger">*</span></label>
+                    <select class="form-select" id="jenis" name="jenis" required>
+                      <option value="" disabled selected>Pilih jenis masukan</option>
+                      <option value="Kritik">Kritik</option>
+                      <option value="Saran">Saran</option>
+                      <option value="Pengalaman">Pengalaman</option>
+                    </select>
+                  </div>
+                  <div class="col-12">
+                    <label for="pesan" class="form-label fw-semibold small">Pesan <span class="text-danger">*</span></label>
+                    <textarea class="form-control" id="pesan" name="pesan" rows="4" placeholder="Tuliskan kritik, saran, atau pengalaman Anda di sini..." required></textarea>
+                  </div>
+                  <div class="col-12">
+                    <div class="alert alert-info py-2 small mb-3 border-0">
+                      <i class="bi bi-info-circle-fill me-2"></i>Mohon tidak mengirimkan informasi kesehatan pribadi atau menggunakan form ini untuk konsultasi medis darurat.
+                    </div>
+                  </div>
+                  <div class="col-12 text-end">
+                    <button type="submit" class="btn btn-teal px-4 py-2">
+                      Kirim Masukan <i class="bi bi-send ms-2"></i>
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section class="py-5 bg-white">
         <div class="container page-shell py-lg-4">
           <div class="cta-card bg-dark-navy text-white p-5 rounded-4 text-center overflow-hidden position-relative">
@@ -194,11 +308,11 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="<?= versioned_asset_url('assets/js/script.js') ?>"></script>
     <script src="/KenalObat/assets/js/animasi.js"></script>
-    <!-- Data pipeline: konfigurasi -> repository (REST API) -> service -> renderer -> controller -->
     <script src="<?= versioned_asset_url('assets/js/config/config.js') ?>"></script>
     <script src="<?= versioned_asset_url('assets/js/repositories/dataRepository.js') ?>"></script>
     <script src="<?= versioned_asset_url('assets/js/services/apiService.js') ?>"></script>
     <script src="<?= versioned_asset_url('assets/js/components/uiComponents.js') ?>"></script>
     <script src="<?= versioned_asset_url('assets/js/app.js') ?>"></script>
+    <script src="/KenalObat/assets/js/feedback.js"></script>
   </body>
 </html>

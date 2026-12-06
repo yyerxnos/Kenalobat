@@ -51,7 +51,9 @@ const CONFIG = {
 
   // Jumlah kartu Obat Populer di Beranda.
   HOME_POPULAR_LIMIT: 4,
-  HOME_CATEGORY_LIMIT: 4,
+
+  // Jumlah kartu kategori yang tampil sebelum tombol "Lihat Semua Kategori".
+  HOME_CATEGORY_LIMIT: 8,
 
   // Jumlah artikel per halaman pada halaman Edukasi.
   EDUCATION_PAGE_SIZE: 12
