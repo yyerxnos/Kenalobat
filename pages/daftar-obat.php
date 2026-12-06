@@ -67,7 +67,8 @@
               <div class="filter-body">
                 <div class="filter-group">
                   <label for="filterCategory">Kategori Obat</label>
-                  <select id="filterCategory" class="form-select">
+                  <div id="categoryFilterOptions" class="category-filter-options"></div>
+                  <select id="filterCategory" class="form-select" hidden>
                     <option value="">Semua Kategori</option>
                   </select>
                 </div>

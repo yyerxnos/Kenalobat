@@ -581,6 +581,7 @@ class AppController {
     const filterCategory = document.querySelector('#filterCategory');
     const filterSort = document.querySelector('#filterSort');
     const resetFilter = document.querySelector('#resetFilter');
+    const categoryOptions = document.querySelector('#categoryFilterOptions');
 
     const params = new URLSearchParams(window.location.search);
     let category = (params.get('category') || 'all').trim().toLowerCase();
@@ -640,16 +641,65 @@ class AppController {
     const populateCategoryFilter = () => {
       if (!filterCategory) return;
       filterCategory.innerHTML = '<option value="all">Semua Kategori</option>';
-      categories.forEach(item => {
-        if (!item.slug) return;
-        const opt = document.createElement('option');
-        opt.value = String(item.slug).toLowerCase();
-        opt.textContent = item.nama_kategori || item.slug;
-        filterCategory.appendChild(opt);
-      });
+      
+      // Render custom options for better UI/refinement
+      if (categoryOptions) {
+        categoryOptions.innerHTML = '';
+        const allBtn = document.createElement('button');
+        allBtn.type = 'button';
+        allBtn.className = `category-filter-option${category === 'all' ? ' is-active' : ''}`;
+        allBtn.dataset.value = 'all';
+        allBtn.textContent = 'Semua Kategori';
+        categoryOptions.appendChild(allBtn);
+        
+        categories.forEach(item => {
+          if (!item.slug) return;
+          
+          // Native select sync
+          const opt = document.createElement('option');
+          opt.value = String(item.slug).toLowerCase();
+          opt.textContent = item.nama_kategori || item.slug;
+          filterCategory.appendChild(opt);
+          
+          // Custom options
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `category-filter-option${String(item.slug).toLowerCase() === category ? ' is-active' : ''}`;
+          btn.dataset.value = String(item.slug).toLowerCase();
+          btn.textContent = item.nama_kategori || item.slug;
+          categoryOptions.appendChild(btn);
+        });
+      } else {
+        categories.forEach(item => {
+          if (!item.slug) return;
+          const opt = document.createElement('option');
+          opt.value = String(item.slug).toLowerCase();
+          opt.textContent = item.nama_kategori || item.slug;
+          filterCategory.appendChild(opt);
+        });
+      }
+      
       filterCategory.value = category || 'all';
       if (filterSort) filterSort.value = sortOrder;
     };
+
+    // Listen for custom category selection
+    categoryOptions?.addEventListener('click', (e) => {
+      const btn = e.target.closest('.category-filter-option');
+      if (!btn) return;
+      
+      category = btn.dataset.value;
+      if (filterCategory) filterCategory.value = category;
+      
+      // Update UI active state
+      categoryOptions.querySelectorAll('.category-filter-option').forEach(el => el.classList.remove('is-active'));
+      btn.classList.add('is-active');
+      
+      currentPage = 1;
+      syncUrl();
+      renderActiveCategory();
+      render();
+    });
 
     // Kategori untuk filter: kegagalan tidak memblokir daftar obat.
     const categoryRes = await CategoryService.getAll();
@@ -680,6 +730,10 @@ class AppController {
       if (searchInput) searchInput.value = '';
       if (filterCategory) filterCategory.value = 'all';
       if (filterSort) filterSort.value = 'asc';
+      if (categoryOptions) {
+        categoryOptions.querySelectorAll('.category-filter-option').forEach(el => el.classList.remove('is-active'));
+        categoryOptions.querySelector('[data-value="all"]')?.classList.add('is-active');
+      }
       syncUrl();
       renderActiveCategory();
       render();
@@ -712,6 +766,7 @@ class AppController {
       });
 
       window.addEventListener('resize', () => { if (filterPanel.hidden === false) clampFilterPanel(); });
+      window.addEventListener('scroll', () => { if (filterPanel.hidden === false) clampFilterPanel(); }, { passive: true });
     }
 
     let paginationHost = document.querySelector('.pagination-wrap');
