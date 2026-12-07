@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../includes/functions.php';
 require_once __DIR__ . '/../includes/admin-crud.php';
 
 $id = !empty($modeEdit) ? idAdmin(INPUT_GET) : 0;
@@ -64,16 +65,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                  WHERE id = ?',
                 'issssbi', ...array_merge($nilai, [$id])
             );
-        } else {
-            dbAdmin(
-                "INSERT INTO artikel_edukasi
-                 (kategori_artikel_id, judul_artikel, deskripsi_singkat, isi_artikel,
-                  sumber_informasi, foto_blob, slug, tanggal_publikasi,
-                  published_at, status_publikasi)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, CURRENT_DATE(), NOW(), 'published')",
-                'issssbs', ...array_merge($nilai, [slugAdmin($data['judul_artikel'])])
-            );
-        }
+       } else {
+    $koneksi->begin_transaction();
+
+    try {
+        dbAdmin(
+            "INSERT INTO artikel_edukasi
+            (kategori_artikel_id, judul_artikel, deskripsi_singkat, isi_artikel,
+             sumber_informasi, foto_blob, slug, tanggal_publikasi,
+             published_at, status_publikasi)
+            VALUES (?, ?, ?, ?, ?, ?, ?, CURRENT_DATE(), NOW(), 'published')",
+            'issssbs', ...array_merge($nilai, [slugAdmin($data['judul_artikel'])])
+        );
+
+        catatAktivitasAdmin(
+            'artikel_baru',
+            'Artikel edukasi ditambahkan',
+            $data['judul_artikel']
+        );
+
+        $koneksi->commit();
+    } catch (Throwable $error) {
+        $koneksi->rollback();
+        throw $error;
+    }
+}
 
         kembaliAdmin('edukasi.php');
     } catch (InvalidArgumentException $error) {
@@ -170,7 +186,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             placeholder="Tulis judul, penulis, atau URL sumber. Satu sumber per baris."><?= h($data['sumber_informasi']) ?></textarea>
 </div>
       <div class="d-flex gap-2">
-        <a href="/KenalObat/admin/edukasi.php" class="btn btn-outline-secondary px-4">Batal</a>
+        <a href="<?= kenalobat_url() ?>admin/edukasi.php" class="btn btn-outline-secondary px-4">Batal</a>
         <button type="submit" class="btn btn-teal px-4"><?= $id ? 'Simpan Perubahan' : 'Terbitkan Artikel' ?></button>
       </div>
     </form>

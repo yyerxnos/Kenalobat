@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../includes/functions.php';
 require_once __DIR__ . '/../includes/admin-crud.php';
 ?>
 <!doctype html>
@@ -154,9 +155,9 @@ require_once __DIR__ . '/../includes/admin-crud.php';
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="/KenalObat/assets/js/config/config.js"></script>
-<script src="/KenalObat/assets/js/repositories/dataRepository.js"></script>
-<script src="/KenalObat/assets/js/services/apiService.js"></script>
-<script src="/KenalObat/assets/js/admin-masukan.js"></script>
+<script src="<?= kenalobat_url() ?>assets/js/config/config.js"></script>
+<script src="<?= kenalobat_url() ?>assets/js/repositories/dataRepository.js"></script>
+<script src="<?= kenalobat_url() ?>assets/js/services/apiService.js"></script>
+<script src="<?= kenalobat_url() ?>assets/js/admin-masukan.js"></script>
 </body>
 </html>

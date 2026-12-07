@@ -1,10 +1,11 @@
+<?php require_once __DIR__ . '/functions.php'; ?>
 <footer class="site-footer">
       <div class="container page-shell">
         <div class="footer-main">
           <div>
-            <a class="footer-mark" href="/KenalObat/index.php"
+            <a class="footer-mark" href="<?= kenalobat_url() ?>index.php"
               ><img
-                src="/KenalObat/assets/logo.png"
+                src="<?= kenalobat_url() ?>assets/logo.png"
                 alt="Logo KenalObat"
                 width="56"
                 height="52"
@@ -16,9 +17,9 @@
           </div>
           <div>
             <h2>Navigasi</h2>
-            <a href="/KenalObat/index.php">Beranda</a
-            ><a href="/KenalObat/pages/daftar-obat.php">Daftar Obat</a
-            ><a href="/KenalObat/pages/edukasi.php">Edukasi</a><a href="/KenalObat/pages/tentang.php">Tentang</a>
+            <a href="<?= kenalobat_url() ?>index.php">Beranda</a
+            ><a href="<?= kenalobat_url() ?>pages/daftar-obat.php">Daftar Obat</a
+            ><a href="<?= kenalobat_url() ?>pages/edukasi.php">Edukasi</a><a href="<?= kenalobat_url() ?>pages/tentang.php">Tentang</a>
           </div>
         </div>
         <div class="footer-bottom">

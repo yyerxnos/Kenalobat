@@ -24,8 +24,8 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="<?= versioned_asset_url('assets/css/style.css') ?>" />
-    <link rel="stylesheet" href="/KenalObat/assets/css/animasi.css" />
-    <link rel="stylesheet" href="/KenalObat/assets/css/drawer-redesign.css" />
+    <link rel="stylesheet" href="<?= kenalobat_url() ?>assets/css/animasi.css" />
+    <link rel="stylesheet" href="<?= kenalobat_url() ?>assets/css/drawer-redesign.css" />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
   </head>
@@ -40,7 +40,7 @@
     >
       <div class="offcanvas-header">
         <div class="drawer-brand">
-          <img src="/KenalObat/assets/logo.png" alt="" width="42" height="42" />
+          <img src="<?= kenalobat_url() ?>assets/logo.png" alt="" width="42" height="42" />
           <h2 id="siteMenuLabel">Kenal<span>Obat</span></h2>
         </div>
         <button
@@ -56,18 +56,18 @@
           <a href="../index.php"
             ><i class="bi bi-house-door" aria-hidden="true"></i
             ><span>Beranda</span></a
-          ><a href="/KenalObat/pages/daftar-obat.php"
+          ><a href="<?= kenalobat_url() ?>pages/daftar-obat.php"
             ><i class="bi bi-capsule" aria-hidden="true"></i
             ><span>Daftar Obat</span></a
-          ><a class="is-current" href="/KenalObat/pages/edukasi.php" aria-current="page"
+          ><a class="is-current" href="<?= kenalobat_url() ?>pages/edukasi.php" aria-current="page"
             ><i class="bi bi-book" aria-hidden="true"></i
             ><span>Edukasi</span></a
-          ><a href="/KenalObat/pages/tentang.php"
+          ><a href="<?= kenalobat_url() ?>pages/tentang.php"
             ><i class="bi bi-info-circle" aria-hidden="true"></i
             ><span>Tentang</span></a
           >
         </nav>
-        <a class="drawer-login" href="/KenalObat/admin/login.php"
+        <a class="drawer-login" href="<?= kenalobat_url() ?>admin/login.php"
           ><i class="bi bi-person" aria-hidden="true"></i
           ><span>Login Admin</span></a
         >
@@ -117,7 +117,7 @@
                   <p class="article-desc text-secondary mb-4">Artikel unggulan sedang dimuat.</p>
                   <div class="editorial-meta pt-3 border-top border-light d-flex align-items-center justify-content-between">
                     <span class="small text-muted"><i class="bi bi-clock me-1"></i> <span class="article-date">Memuat...</span></span>
-                    <a class="text-teal fw-bold text-decoration-none" href="/KenalObat/pages/detail-edukasi.php">Baca Artikel <i class="bi bi-arrow-right"></i></a>
+                    <a class="text-teal fw-bold text-decoration-none" href="<?= kenalobat_url() ?>pages/detail-edukasi.php">Baca Artikel <i class="bi bi-arrow-right"></i></a>
                   </div>
                 </div>
               </div>
@@ -143,7 +143,7 @@
           <div class="reminder-card bg-soft-sage p-4 p-md-5 rounded-4">
             <div class="row g-4 align-items-center">
               <div class="col-lg-5">
-                <img src="/KenalObat/assets/edukasi-reminder.webp" alt="Ilustrasi Edukasi Penggunaan Obat" class="img-fluid rounded-4 shadow-sm" style="width: 100%; height: auto; object-fit: cover;">
+                <img src="<?= kenalobat_url() ?>assets/edukasi-reminder.webp" alt="Ilustrasi Edukasi Penggunaan Obat" class="img-fluid rounded-4 shadow-sm" style="width: 100%; height: auto; object-fit: cover;">
               </div>
               <div class="col-lg-7">
                 <span class="section-kicker text-teal">INFORMASI PENTING</span>
@@ -185,7 +185,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="<?= versioned_asset_url('assets/js/script.js') ?>"></script>
-    <script src="/KenalObat/assets/js/animasi.js"></script>
+    <script src="<?= kenalobat_url() ?>assets/js/animasi.js"></script>
     <!-- Data pipeline: konfigurasi -> repository (REST API) -> service -> renderer -> controller -->
     <script src="<?= versioned_asset_url('assets/js/config/config.js') ?>"></script>
     <script src="<?= versioned_asset_url('assets/js/repositories/dataRepository.js') ?>"></script>

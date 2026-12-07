@@ -19,3 +19,6 @@ Thumbs.db
 # Dependencies
 /vendor/
 /node_modules/
+
+# Konfigurasi database privat
+/config/koneksi.local.php

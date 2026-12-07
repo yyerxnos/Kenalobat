@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../includes/functions.php';
 require_once __DIR__ . '/../includes/admin-crud.php';
 
 $id = isset($_GET['id']) ? idAdmin(INPUT_GET) : 0;
@@ -32,11 +33,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'si', $nama, $id
                 );
             } else {
-                dbAdmin(
-                    'INSERT INTO kategori_obat (nama_kategori, slug) VALUES (?, ?)',
-                    'ss', $nama, slugAdmin($nama)
-                );
-            }
+    $koneksi->begin_transaction();
+
+    try {
+        dbAdmin(
+            'INSERT INTO kategori_obat (nama_kategori, slug) VALUES (?, ?)',
+            'ss', $nama, slugAdmin($nama)
+        );
+
+        catatAktivitasAdmin(
+            'kategori_baru',
+            'Kategori baru ditambahkan',
+            $nama
+        );
+
+        $koneksi->commit();
+    } catch (Throwable $error) {
+        $koneksi->rollback();
+        throw $error;
+    }
+}
 
             kembaliAdmin('kategori.php');
         } catch (mysqli_sql_exception $error) {
@@ -97,11 +113,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <!-- Data Architecture Scripts -->
-  <script src="/KenalObat/assets/js/config/config.js"></script>
-  <script src="/KenalObat/data/mockData.js"></script>
-  <script src="/KenalObat/assets/js/repositories/dataRepository.js"></script>
-  <script src="/KenalObat/assets/js/services/apiService.js"></script>
-  <script src="/KenalObat/assets/js/components/uiComponents.js"></script>
-  <script src="/KenalObat/assets/js/app.js"></script>
+  <script src="<?= kenalobat_url() ?>assets/js/config/config.js"></script>
+  <script src="<?= kenalobat_url() ?>data/mockData.js"></script>
+  <script src="<?= kenalobat_url() ?>assets/js/repositories/dataRepository.js"></script>
+  <script src="<?= kenalobat_url() ?>assets/js/services/apiService.js"></script>
+  <script src="<?= kenalobat_url() ?>assets/js/components/uiComponents.js"></script>
+  <script src="<?= kenalobat_url() ?>assets/js/app.js"></script>
 </body>
 </html>

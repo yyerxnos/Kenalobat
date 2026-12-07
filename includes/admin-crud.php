@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/functions.php';
 wajibLoginAdmin();
 
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
@@ -203,17 +204,33 @@ function fotoSaatIniAdmin(array $data, string $jenis, string $kolomLama): void
     } else {
         $path = (string) ($data[$kolomLama] ?? '');
 
-        if (strpos($path, 'assets/') === 0) {
-            $url = '/KenalObat/' . $path;
-        } elseif (strpos($path, '/KenalObat/assets/') === 0) {
-            $url = $path;
-        }
-    }
-
+        if (strpos($path, 'assets/') === 0 ||
+    strpos($path, '/assets/') === 0) {
+    $url = kenalobat_url($path);
+} elseif (strpos($path, '/KenalObat/assets/') === 0) {
+    $url = kenalobat_url(substr($path, strlen('/KenalObat/')));
+}
+}
     if ($url !== '') {
         ?>
         <img src="<?= h($url) ?>" alt="Foto saat ini"
              class="img-thumbnail d-block mb-2" style="max-width: 180px;">
         <?php
     }
+}
+
+// Mencatat aktivitas admin sebagai pengganti MySQL Trigger
+function catatAktivitasAdmin(
+    string $tipe,
+    string $judul,
+    string $deskripsi
+): void {
+    dbAdmin(
+        'INSERT INTO aktivitas_admin (tipe, judul, deskripsi)
+         VALUES (?, ?, ?)',
+        'sss',
+        $tipe,
+        $judul,
+        $deskripsi
+    );
 }
