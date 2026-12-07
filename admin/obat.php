@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../includes/functions.php';
 require_once __DIR__ . '/../includes/admin-crud.php';
 
 $pesan = hapusAdmin('obat', 'obat.php');
@@ -51,7 +52,7 @@ $daftar = dbAdmin(
       <h2 class="fw-bold fs-3 mb-1">Kelola Obat</h2>
       <p class="text-secondary mb-0">Kelola informasi obat yang tersedia di KenalObat.</p>
     </div>
-    <a href="/KenalObat/admin/tambah-obat.php" class="btn btn-teal px-3 py-2"><i class="bi bi-plus me-1"></i>Tambah Obat</a>
+    <a href="<?= kenalobat_url() ?>admin/tambah-obat.php" class="btn btn-teal px-3 py-2"><i class="bi bi-plus me-1"></i>Tambah Obat</a>
   </div>
 
   <?php tampilPesanAdmin($pesan); ?>
@@ -99,11 +100,11 @@ $daftar = dbAdmin(
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <!-- Data Architecture Scripts -->
-  <script src="/KenalObat/assets/js/config/config.js"></script>
-  <script src="/KenalObat/data/mockData.js"></script>
-  <script src="/KenalObat/assets/js/repositories/dataRepository.js"></script>
-  <script src="/KenalObat/assets/js/services/apiService.js"></script>
-  <script src="/KenalObat/assets/js/components/uiComponents.js"></script>
-  <script src="/KenalObat/assets/js/app.js"></script>
+  <script src="<?= kenalobat_url() ?>assets/js/config/config.js"></script>
+  <script src="<?= kenalobat_url() ?>data/mockData.js"></script>
+  <script src="<?= kenalobat_url() ?>assets/js/repositories/dataRepository.js"></script>
+  <script src="<?= kenalobat_url() ?>assets/js/services/apiService.js"></script>
+  <script src="<?= kenalobat_url() ?>assets/js/components/uiComponents.js"></script>
+  <script src="<?= kenalobat_url() ?>assets/js/app.js"></script>
 </body>
 </html>

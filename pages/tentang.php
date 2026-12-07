@@ -24,8 +24,8 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="<?= versioned_asset_url('assets/css/style.css') ?>" />
-    <link rel="stylesheet" href="/KenalObat/assets/css/animasi.css" />
-    <link rel="stylesheet" href="/KenalObat/assets/css/drawer-redesign.css" />
+    <link rel="stylesheet" href="<?= kenalobat_url() ?>assets/css/animasi.css" />
+    <link rel="stylesheet" href="<?= kenalobat_url() ?>assets/css/drawer-redesign.css" />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
     <style>
@@ -79,7 +79,7 @@
     >
       <div class="offcanvas-header">
         <div class="drawer-brand">
-          <img src="/KenalObat/assets/logo.png" alt="" width="42" height="42" />
+          <img src="<?= kenalobat_url() ?>assets/logo.png" alt="" width="42" height="42" />
           <h2 id="siteMenuLabel">Kenal<span>Obat</span></h2>
         </div>
         <button
@@ -93,11 +93,11 @@
         <p class="drawer-caption">Menu utama</p>
         <nav class="drawer-nav">
           <a href="../index.php"><i class="bi bi-house-door" aria-hidden="true"></i><span>Beranda</span></a>
-          <a href="/KenalObat/pages/daftar-obat.php"><i class="bi bi-capsule" aria-hidden="true"></i><span>Daftar Obat</span></a>
-          <a href="/KenalObat/pages/edukasi.php"><i class="bi bi-book" aria-hidden="true"></i><span>Edukasi</span></a>
-          <a class="is-current" href="/KenalObat/pages/tentang.php" aria-current="page"><i class="bi bi-info-circle" aria-hidden="true"></i><span>Tentang</span></a>
+          <a href="<?= kenalobat_url() ?>pages/daftar-obat.php"><i class="bi bi-capsule" aria-hidden="true"></i><span>Daftar Obat</span></a>
+          <a href="<?= kenalobat_url() ?>pages/edukasi.php"><i class="bi bi-book" aria-hidden="true"></i><span>Edukasi</span></a>
+          <a class="is-current" href="<?= kenalobat_url() ?>pages/tentang.php" aria-current="page"><i class="bi bi-info-circle" aria-hidden="true"></i><span>Tentang</span></a>
         </nav>
-        <a class="drawer-login" href="/KenalObat/admin/login.php"><i class="bi bi-person" aria-hidden="true"></i><span>Login Admin</span></a>
+        <a class="drawer-login" href="<?= kenalobat_url() ?>admin/login.php"><i class="bi bi-person" aria-hidden="true"></i><span>Login Admin</span></a>
         <div class="drawer-note">
           <i class="bi bi-shield-check" aria-hidden="true"></i><span>Informasi untuk edukasi, bukan diagnosis.</span>
         </div>
@@ -157,7 +157,7 @@
             </div>
             <div class="col-lg-6">
               <div class="about-img-frame position-relative">
-                <img src="/KenalObat/assets/tentang-feature.webp" alt="Edukasi Literasi Obat" class="img-fluid rounded-4 shadow-sm" style="height: 350px; width: 100%; object-fit: cover;">
+                <img src="<?= kenalobat_url() ?>assets/tentang-feature.webp" alt="Edukasi Literasi Obat" class="img-fluid rounded-4 shadow-sm" style="height: 350px; width: 100%; object-fit: cover;">
               </div>
             </div>
           </div>
@@ -294,8 +294,8 @@
                 Dapatkan informasi obat yang Anda butuhkan sekarang. Mulailah perjalanan kesehatan Anda dengan pengetahuan yang benar bersama KenalObat.
               </p>
               <div class="d-flex justify-content-center gap-3">
-                <a href="/KenalObat/pages/daftar-obat.php" class="btn btn-brand px-4 py-2 border-0">Cari Obat <i class="bi bi-search ms-2"></i></a>
-                <a href="/KenalObat/pages/edukasi.php" class="btn btn-outline-light px-4 py-2">Lihat Edukasi</a>
+                <a href="<?= kenalobat_url() ?>pages/daftar-obat.php" class="btn btn-brand px-4 py-2 border-0">Cari Obat <i class="bi bi-search ms-2"></i></a>
+                <a href="<?= kenalobat_url() ?>pages/edukasi.php" class="btn btn-outline-light px-4 py-2">Lihat Edukasi</a>
               </div>
             </div>
           </div>
@@ -307,12 +307,12 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="<?= versioned_asset_url('assets/js/script.js') ?>"></script>
-    <script src="/KenalObat/assets/js/animasi.js"></script>
+    <script src="<?= kenalobat_url() ?>assets/js/animasi.js"></script>
     <script src="<?= versioned_asset_url('assets/js/config/config.js') ?>"></script>
     <script src="<?= versioned_asset_url('assets/js/repositories/dataRepository.js') ?>"></script>
     <script src="<?= versioned_asset_url('assets/js/services/apiService.js') ?>"></script>
     <script src="<?= versioned_asset_url('assets/js/components/uiComponents.js') ?>"></script>
     <script src="<?= versioned_asset_url('assets/js/app.js') ?>"></script>
-    <script src="/KenalObat/assets/js/feedback.js"></script>
+    <script src="<?= kenalobat_url() ?>assets/js/feedback.js"></script>
   </body>
 </html>

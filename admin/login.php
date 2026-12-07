@@ -63,7 +63,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
   <!-- Project Stylesheets -->
   <link rel="stylesheet" href="<?= versioned_asset_url('assets/css/style.css') ?>">
-  <link rel="stylesheet" href="/KenalObat/assets/css/animasi.css">
+  <link rel="stylesheet" href="<?= kenalobat_url() ?>assets/css/animasi.css">
 
   <style>
     /* Custom Scoped Styles - KenalObat Admin Login UI */
@@ -589,8 +589,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <header class="site-header">
     <nav class="navbar navbar-expand-lg" aria-label="Header login admin">
       <div class="container-fluid page-shell">
-        <a class="brand" href="/KenalObat/index.php">
-          <img src="/KenalObat/assets/logo.png" alt="" width="42" height="42" />
+        <a class="brand" href="<?= kenalobat_url() ?>index.php">
+          <img src="<?= kenalobat_url() ?>assets/logo.png" alt="" width="42" height="42" />
           <span>Kenal<span>Obat</span></span>
         </a>
       </div>
@@ -626,7 +626,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             <!-- Medical Illustration -->
             <div class="admin-illustration-wrap fade-up-entry delay-4">
-              <img src="/KenalObat/assets/buukkuuu.png" alt="Ilustrasi Medis KenalObat" class="admin-illustration animated-float">
+              <img src="<?= kenalobat_url() ?>assets/buukkuuu.png" alt="Ilustrasi Medis KenalObat" class="admin-illustration animated-float">
             </div>
 
           </div>
@@ -701,7 +701,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <!-- Bootstrap JS -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-  <script src="/KenalObat/assets/js/admin.js" defer></script>
+  <script src="<?= kenalobat_url() ?>assets/js/admin.js" defer></script>
   <!-- Login Interaction & Authentication Script -->
   <script src="<?= versioned_asset_url('assets/js/script.js') ?>"></script>
   <script>
@@ -733,11 +733,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     });
   </script>
   <!-- Data Architecture Scripts -->
-  <script src="/KenalObat/assets/js/config/config.js"></script>
-  <script src="/KenalObat/data/mockData.js"></script>
-  <script src="/KenalObat/assets/js/repositories/dataRepository.js"></script>
-  <script src="/KenalObat/assets/js/services/apiService.js"></script>
-  <script src="/KenalObat/assets/js/components/uiComponents.js"></script>
-  <script src="/KenalObat/assets/js/app.js"></script>
+  <script src="<?= kenalobat_url() ?>assets/js/config/config.js"></script>
+  <script src="<?= kenalobat_url() ?>data/mockData.js"></script>
+  <script src="<?= kenalobat_url() ?>assets/js/repositories/dataRepository.js"></script>
+  <script src="<?= kenalobat_url() ?>assets/js/services/apiService.js"></script>
+  <script src="<?= kenalobat_url() ?>assets/js/components/uiComponents.js"></script>
+  <script src="<?= kenalobat_url() ?>assets/js/app.js"></script>
 </body>
 </html>

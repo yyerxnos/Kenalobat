@@ -8,7 +8,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
     <link rel="stylesheet" href="<?= versioned_asset_url('assets/css/style.css') ?>" />
-    <link rel="stylesheet" href="/KenalObat/assets/css/drawer-redesign.css" />
+    <link rel="stylesheet" href="<?= kenalobat_url() ?>assets/css/drawer-redesign.css" />
   </head>
   <body>
     <?php include '../includes/header.php'; ?>
@@ -19,9 +19,9 @@
       <div class="offcanvas-body">
         <nav class="drawer-nav">
           <a href="../index.php">Beranda</a>
-          <a href="/KenalObat/pages/daftar-obat.php">Daftar Obat</a>
-          <a class="is-current" href="/KenalObat/pages/edukasi.php">Edukasi</a>
-          <a href="/KenalObat/pages/tentang.php">Tentang</a>
+          <a href="<?= kenalobat_url() ?>pages/daftar-obat.php">Daftar Obat</a>
+          <a class="is-current" href="<?= kenalobat_url() ?>pages/edukasi.php">Edukasi</a>
+          <a href="<?= kenalobat_url() ?>pages/tentang.php">Tentang</a>
         </nav>
       </div>
     </div>
@@ -31,7 +31,7 @@
         <nav aria-label="breadcrumb">
           <ol class="breadcrumb">
             <li class="breadcrumb-item"><a href="../index.php">Beranda</a></li>
-            <li class="breadcrumb-item"><a href="/KenalObat/pages/edukasi.php">Edukasi</a></li>
+            <li class="breadcrumb-item"><a href="<?= kenalobat_url() ?>pages/edukasi.php">Edukasi</a></li>
             <li class="breadcrumb-item active" id="article-title-breadcrumb" aria-current="page">Memuat…</li>
           </ol>
         </nav>
@@ -49,7 +49,7 @@
           </div>
           
           <div class="mt-5 pt-4 border-top">
-            <a href="/KenalObat/pages/edukasi.php" class="btn btn-outline-teal"><i class="bi bi-arrow-left"></i> Kembali ke Edukasi</a>
+            <a href="<?= kenalobat_url() ?>pages/edukasi.php" class="btn btn-outline-teal"><i class="bi bi-arrow-left"></i> Kembali ke Edukasi</a>
           </div>
           
           <div class="mt-5 p-3 bg-light rounded border small text-secondary">

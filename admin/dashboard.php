@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../includes/functions.php';
 require_once __DIR__ . '/../includes/admin-crud.php';
 
 if (($_GET['data'] ?? '') === 'live') {
@@ -170,7 +171,10 @@ $total = $koneksi->query(
         Memuat aktivitas…
       </p>
 
-      <ul id="daftar-aktivitas" class="list-unstyled mb-0"></ul>
+      <ul id="daftar-aktivitas" class="list-unstyled mb-0"
+    style="max-height: 200px; overflow-y: auto; padding-right: 8px;"
+    tabindex="0" aria-label="Daftar aktivitas terbaru">
+</ul>
 
       <template id="template-aktivitas">
         <li class="d-flex gap-3 mb-3">
@@ -193,21 +197,21 @@ $total = $koneksi->query(
       <div class="card-custom">
         <h6 class="fw-bold">Kelola Obat</h6>
         <p class="text-secondary small mb-3">Tambah, edit, dan hapus informasi obat yang tersedia di KenalObat.</p>
-        <a href="/KenalObat/admin/obat.php" class="text-decoration-none fw-semibold small" style="color: var(--ko-primary);">Buka Halaman &rarr;</a>
+        <a href="<?= kenalobat_url() ?>admin/obat.php" class="text-decoration-none fw-semibold small" style="color: var(--ko-primary);">Buka Halaman &rarr;</a>
       </div>
     </div>
     <div class="col-md-4">
       <div class="card-custom">
         <h6 class="fw-bold">Kelola Kategori</h6>
         <p class="text-secondary small mb-3">Tambah, edit, dan hapus kategori obat yang tersedia di KenalObat.</p>
-        <a href="/KenalObat/admin/kategori.php" class="text-decoration-none fw-semibold small" style="color: var(--ko-primary);">Buka Halaman &rarr;</a>
+        <a href="<?= kenalobat_url() ?>admin/kategori.php" class="text-decoration-none fw-semibold small" style="color: var(--ko-primary);">Buka Halaman &rarr;</a>
       </div>
     </div>
     <div class="col-md-4">
       <div class="card-custom">
         <h6 class="fw-bold">Kelola Edukasi</h6>
         <p class="text-secondary small mb-3">Tambah, edit, dan hapus artikel edukasi yang tersedia di KenalObat.</p>
-        <a href="/KenalObat/admin/edukasi.php" class="text-decoration-none fw-semibold small" style="color: var(--ko-primary);">Buka Halaman &rarr;</a>
+        <a href="<?= kenalobat_url() ?>admin/edukasi.php" class="text-decoration-none fw-semibold small" style="color: var(--ko-primary);">Buka Halaman &rarr;</a>
       </div>
     </div>
   </div>
@@ -215,12 +219,12 @@ $total = $koneksi->query(
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <!-- Data Architecture Scripts -->
-  <script src="/KenalObat/assets/js/config/config.js"></script>
-  <script src="/KenalObat/data/mockData.js"></script>
-  <script src="/KenalObat/assets/js/repositories/dataRepository.js"></script>
-  <script src="/KenalObat/assets/js/services/apiService.js"></script>
-  <script src="/KenalObat/assets/js/components/uiComponents.js"></script>
-  <script src="/KenalObat/assets/js/app.js"></script>
+  <script src="<?= kenalobat_url() ?>assets/js/config/config.js"></script>
+  <script src="<?= kenalobat_url() ?>data/mockData.js"></script>
+  <script src="<?= kenalobat_url() ?>assets/js/repositories/dataRepository.js"></script>
+  <script src="<?= kenalobat_url() ?>assets/js/services/apiService.js"></script>
+  <script src="<?= kenalobat_url() ?>assets/js/components/uiComponents.js"></script>
+  <script src="<?= kenalobat_url() ?>assets/js/app.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
 
 <script>

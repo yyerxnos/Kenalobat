@@ -87,16 +87,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ...array_merge($nilai, [$id])
             );
         } else {
-            dbAdmin(
-                "INSERT INTO obat
-                  (kategori_id, nama_obat, deskripsi_singkat, deskripsi_obat,
-                  zat_aktif, dosis_atau_kekuatan, manfaat_obat, aturan_pakai,
-                  efek_samping, peringatan_obat, peringatan_ibu_hamil, foto_blob, slug)
-                  VALUES (?, ?, ?, ?, ?, '', ?, ?, ?, ?, ?, ?, ?)",
-                $tipe . 's',
-                ...array_merge($nilai, [slugAdmin($data['nama_obat'])])
-            );
-        }
+    $koneksi->begin_transaction();
+
+    try {
+        dbAdmin(
+            "INSERT INTO obat
+            (kategori_id, nama_obat, deskripsi_singkat, deskripsi_obat,
+             zat_aktif, dosis_atau_kekuatan, manfaat_obat, aturan_pakai,
+             efek_samping, peringatan_obat, peringatan_ibu_hamil, foto_blob, slug)
+            VALUES (?, ?, ?, ?, ?, '', ?, ?, ?, ?, ?, ?, ?)",
+            $tipe . 's',
+            ...array_merge($nilai, [slugAdmin($data['nama_obat'])])
+        );
+
+        catatAktivitasAdmin(
+            'obat_baru',
+            'Obat baru ditambahkan',
+            $data['nama_obat']
+        );
+
+        $koneksi->commit();
+    } catch (Throwable $error) {
+        $koneksi->rollback();
+        throw $error;
+    }
+}
         kembaliAdmin('obat.php');
     } catch (InvalidArgumentException $error) {
         $pesan = $error->getMessage();

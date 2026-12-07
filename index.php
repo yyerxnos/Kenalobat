@@ -24,8 +24,8 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="<?= versioned_asset_url('assets/css/style.css') ?>" />
-    <link rel="stylesheet" href="/KenalObat/assets/css/animasi.css" />
-    <link rel="stylesheet" href="/KenalObat/assets/css/drawer-redesign.css" />
+    <link rel="stylesheet" href="<?= kenalobat_url() ?>assets/css/animasi.css" />
+    <link rel="stylesheet" href="<?= kenalobat_url() ?>assets/css/drawer-redesign.css" />
     <link rel="stylesheet" href="<?= versioned_asset_url('assets/css/hero-autocomplete.css') ?>" />
   </head>
   <body class="home-page">
@@ -34,7 +34,7 @@
       <nav class="navbar navbar-expand-lg" aria-label="Navigasi utama">
         <div class="container-fluid page-shell">
           <a class="brand" href="index.php"
-            ><img src="/KenalObat/assets/logo.png" alt="" width="42" height="42" /><span
+            ><img src="<?= kenalobat_url() ?>assets/logo.png" alt="" width="42" height="42" /><span
               >Kenal<span>Obat</span></span
             ></a
           >
@@ -60,7 +60,7 @@
     >
       <div class="offcanvas-header">
         <div class="drawer-brand">
-          <img src="/KenalObat/assets/logo.png" alt="" width="42" height="42" />
+          <img src="<?= kenalobat_url() ?>assets/logo.png" alt="" width="42" height="42" />
           <h2 id="siteMenuLabel">Kenal<span>Obat</span></h2>
         </div>
         <button
@@ -76,13 +76,13 @@
           <a href="index.php"
             ><i class="bi bi-house-door" aria-hidden="true"></i
             ><span>Beranda</span></a
-          ><a href="/KenalObat/pages/daftar-obat.php"
+          ><a href="<?= kenalobat_url() ?>pages/daftar-obat.php"
             ><i class="bi bi-capsule" aria-hidden="true"></i
             ><span>Daftar Obat</span></a
-          ><a href="/KenalObat/pages/edukasi.php"
+          ><a href="<?= kenalobat_url() ?>pages/edukasi.php"
             ><i class="bi bi-book" aria-hidden="true"></i
             ><span>Edukasi</span></a
-          ><a href="/KenalObat/pages/tentang.php"
+          ><a href="<?= kenalobat_url() ?>pages/tentang.php"
             ><i class="bi bi-info-circle" aria-hidden="true"></i
             ><span>Tentang</span></a
           >
@@ -114,7 +114,7 @@
               mudah untuk menambah pengetahuan tentang penggunaan obat yang
               tepat.
             </p>
-            <form class="hero-search" action="/KenalObat/pages/daftar-obat.php" method="get">
+            <form class="hero-search" action="<?= kenalobat_url() ?>pages/daftar-obat.php" method="get">
               <i class="bi bi-search" aria-hidden="true"></i>
               <label class="visually-hidden" for="home-search"
                 >Cari nama obat</label
@@ -173,7 +173,7 @@
           <div>
             <a class="footer-mark" href="index.php"
               ><img
-                src="/KenalObat/assets/logo.png"
+                src="<?= kenalobat_url() ?>assets/logo.png"
                 alt="Logo KenalObat"
                 width="56"
                 height="52"
@@ -186,8 +186,8 @@
           <div>
             <h2>Navigasi</h2>
             <a href="index.php">Beranda</a
-            ><a href="/KenalObat/pages/daftar-obat.php">Daftar Obat</a
-            ><a href="/KenalObat/pages/edukasi.php">Edukasi</a><a href="/KenalObat/pages/tentang.php">Tentang</a>
+            ><a href="<?= kenalobat_url() ?>pages/daftar-obat.php">Daftar Obat</a
+            ><a href="<?= kenalobat_url() ?>pages/edukasi.php">Edukasi</a><a href="<?= kenalobat_url() ?>pages/tentang.php">Tentang</a>
           </div>
         </div>
         <div class="footer-bottom">
@@ -198,7 +198,7 @@
     </footer>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="<?= versioned_asset_url('assets/js/script.js') ?>"></script>
-    <script src="/KenalObat/assets/js/animasi.js"></script>
+    <script src="<?= kenalobat_url() ?>assets/js/animasi.js"></script>
     <!-- Data pipeline: konfigurasi -> repository (REST API) -> service -> renderer -> controller -->
     <script src="<?= versioned_asset_url('assets/js/config/config.js') ?>"></script>
     <script src="<?= versioned_asset_url('assets/js/repositories/dataRepository.js') ?>"></script>
