@@ -226,6 +226,35 @@ VALUES
     'Artikel mengenai tips dan informasi kesehatan.'
 );
 
+CREATE TABLE IF NOT EXISTS masukan_pengunjung (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    nama VARCHAR(150) DEFAULT NULL,
+    email VARCHAR(254) DEFAULT NULL,
+    kategori ENUM('kritik', 'saran', 'pengalaman') NOT NULL,
+    pesan TEXT NOT NULL,
+    status ENUM('Baru', 'Dibaca', 'Ditindaklanjuti', 'Selesai', 'Diarsipkan')
+        NOT NULL DEFAULT 'Baru',
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TRIGGER IF NOT EXISTS ko_aktivitas_obat_baru
+AFTER INSERT ON obat
+FOR EACH ROW
+INSERT INTO aktivitas_admin (tipe, judul, deskripsi)
+VALUES ('obat_baru', 'Obat baru ditambahkan', NEW.nama_obat);
+
+CREATE TRIGGER IF NOT EXISTS ko_aktivitas_kategori_baru
+AFTER INSERT ON kategori_obat
+FOR EACH ROW
+INSERT INTO aktivitas_admin (tipe, judul, deskripsi)
+VALUES ('kategori_baru', 'Kategori baru ditambahkan', NEW.nama_kategori);
+
+CREATE TRIGGER IF NOT EXISTS ko_aktivitas_artikel_baru
+AFTER INSERT ON artikel_edukasi
+FOR EACH ROW
+INSERT INTO aktivitas_admin (tipe, judul, deskripsi)
+VALUES ('artikel_baru', 'Artikel edukasi ditambahkan', NEW.judul_artikel);
+
 
 -- =========================================================
 -- SELESAI

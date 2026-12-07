@@ -35,14 +35,9 @@ document.addEventListener('DOMContentLoaded', () => {
       if (result.success) {
         showAlert('success', 'Terima kasih! Masukan Anda telah berhasil dikirim.');
         form.reset();
-      } else {
-        // Jika backend belum tersedia atau error
-        if (result.error && result.error.kind === 'http' && result.error.detail.status === 404) {
-          showAlert('warning', '<strong>Integrasi Tertunda:</strong> Backend untuk pengiriman masukan belum tersedia (BLOCKED: BACKEND DEPENDENCY).');
         } else {
-          showAlert('danger', 'Gagal mengirim masukan: ' + result.error.message);
-        }
-      }
+          showAlert('danger', result.error?.message || 'Gagal mengirim masukan.');
+    }
     } catch (err) {
       showAlert('danger', 'Terjadi kesalahan sistem. Silakan coba lagi nanti.');
     } finally {

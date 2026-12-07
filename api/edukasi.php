@@ -18,8 +18,12 @@ function gagal(string $kind = 'notfound', int $status = 404): never
 }
 
 // Routing
-$path = $_SERVER['PATH_INFO'] ?? '/';
-$path = trim($path, '/');
+$path = trim($_SERVER['PATH_INFO'] ?? '', '/');
+$uri = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '';
+
+if (preg_match('#/api/(edukasi(?:/.*)?)$#', $uri, $route)) {
+    $path = trim(rawurldecode($route[1]), '/');
+}
 
 // Endpoint: GET /api/edukasi
 if ($path === 'edukasi' || $path === '') {
@@ -65,11 +69,23 @@ if ($path === 'edukasi' || $path === '') {
 }
 
 // Endpoint: GET /api/edukasi/{id}
-if (preg_match('#^edukasi/(.+)$#', $path, $matches)) {
+if (preg_match('#^edukasi/([^/]+)$#', $path, $matches)) {
     $ref = $matches[1];
-    $sql = "SELECT * FROM artikel_edukasi WHERE status_publikasi = 'published' AND (id = ? OR slug = ?)";
+    $id = ctype_digit($ref) ? (int) $ref : 0;
+
+    $sql = "SELECT a.id, a.judul_artikel, a.slug, a.deskripsi_singkat,
+                   a.isi_artikel, a.sumber_informasi, a.gambar_thumbnail,
+                   a.tanggal_publikasi, a.waktu_baca, a.status_publikasi,
+                   k.nama_kategori AS kategori_artikel
+            FROM artikel_edukasi AS a
+            JOIN kategori_artikel AS k ON k.id = a.kategori_artikel_id
+            WHERE a.status_publikasi = 'published'
+              AND (a.id = ? OR a.slug = ?)
+            ORDER BY (a.id = ?) DESC
+            LIMIT 1";
+
     $stmt = $koneksi->prepare($sql);
-    $stmt->bind_param('ss', $ref, $ref);
+    $stmt->bind_param('isi', $id, $ref, $id);
     $stmt->execute();
     $data = $stmt->get_result()->fetch_assoc();
     

@@ -54,11 +54,12 @@ class DataRepository {
 
     let response;
     try {
-      response = await fetch(url, {
-        method: options.method || 'GET',
-        headers: { Accept: 'application/json', ...(options.headers || {}) },
-        signal: controller ? controller.signal : undefined
-      });
+          response = await fetch(url, {
+            method: options.method || 'GET',
+            headers: { Accept: 'application/json', ...(options.headers || {}) },
+            body: options.body,
+            signal: controller ? controller.signal : undefined
+          });
     } catch (err) {
       if (timer) clearTimeout(timer);
       detachSignal();

@@ -8,7 +8,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     
     $nama = $data['nama'] ?? null;
     $email = $data['email'] ?? null;
-    $kategori = $data['kategori'] ?? null;
+    $jenis = $data['kategori'] ?? $data['jenis'] ?? '';
+    $kategori = is_string($jenis) ? strtolower(trim($jenis)) : '';
     $pesan = $data['pesan'] ?? null;
 
     if (!in_array($kategori, ['kritik', 'saran', 'pengalaman']) || empty($pesan)) {
@@ -21,7 +22,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $stmt->bind_param('ssss', $nama, $email, $kategori, $pesan);
     
     if ($stmt->execute()) {
-        echo json_encode(['success' => true, 'message' => 'Masukan berhasil disimpan']);
+        echo json_encode([
+    'success' => true,
+    'data' => ['id' => (int) $stmt->insert_id],
+    'message' => 'Masukan berhasil disimpan',
+]);
     } else {
         http_response_code(500);
         echo json_encode(['success' => false, 'message' => 'Gagal simpan']);
