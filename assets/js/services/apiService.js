@@ -10,11 +10,14 @@ const KO_API_ROOT = (() => {
 })();
 
 // URL gambar publik: pakai field dari API bila ada, jika kosong gunakan endpoint gambar Backend.
-function koImageUrl(relativeField, jenis, id) {
-  const value = typeof relativeField === 'string' ? relativeField.trim() : '';
-  if (value !== '') return value;
-  if (id === undefined || id === null || id === '') return '';
-  return `${KO_API_ROOT}/gambar/${jenis}/${encodeURIComponent(id)}`;
+function koEducationImage(item) {
+  if (Number(item.ada_foto) === 1) {
+    return `${KO_API_ROOT}/edukasi.php?aksi=foto&id=${encodeURIComponent(item.id)}`;
+  }
+
+  return typeof item.gambar_thumbnail === 'string'
+    ? item.gambar_thumbnail.trim()
+    : '';
 }
 
 function koMedicineImage(item) {
@@ -116,7 +119,7 @@ class EducationService {
       ...result,
       data: published.map(item => ({
         ...item,
-        gambar_thumbnail: koImageUrl(item.gambar_thumbnail, 'edukasi', item.id)
+        gambar_thumbnail: koEducationImage(item)
       }))
     };
   }
@@ -129,7 +132,7 @@ class EducationService {
     }
     return {
       ...result,
-      data: { ...result.data, gambar_thumbnail: koImageUrl(result.data.gambar_thumbnail, 'edukasi', result.data.id) }
+      data: { ...result.data, gambar_thumbnail: koEducationImage(result.data) }
     };
   }
 

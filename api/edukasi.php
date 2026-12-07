@@ -17,6 +17,36 @@ function gagal(string $kind = 'notfound', int $status = 404): never
     balas(['success' => false, 'error' => ['kind' => $kind]], $status);
 }
 
+if (filter_input(INPUT_GET, 'aksi') === 'foto') {
+    $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, [
+        'options' => ['min_range' => 1, 'max_range' => 4294967295],
+    ]);
+
+    if (!$id) {
+        gagal();
+    }
+
+    $data = $koneksi->execute_query(
+        "SELECT foto_blob FROM artikel_edukasi
+         WHERE id = ? AND status_publikasi = 'published'",
+        [$id]
+    )->fetch_assoc();
+
+    $foto = $data['foto_blob'] ?? '';
+    $info = $foto === '' ? false : @getimagesizefromstring($foto);
+    $mime = $info['mime'] ?? '';
+
+    if (!in_array($mime, ['image/jpeg', 'image/png', 'image/webp'], true)) {
+        gagal();
+    }
+
+    header('Content-Type: ' . $mime);
+    header('X-Content-Type-Options: nosniff');
+    header('Cache-Control: no-store');
+    echo $foto;
+    exit;
+}
+
 // Routing
 $path = trim($_SERVER['PATH_INFO'] ?? '', '/');
 $uri = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '';
@@ -32,9 +62,11 @@ if ($path === 'edukasi' || $path === '') {
     $limit = min(20, max(1, (int)($_GET['limit'] ?? 12)));
     $offset = ($page - 1) * $limit;
 
-    $sql = "SELECT id, judul_artikel, slug, deskripsi_singkat, gambar_thumbnail, tanggal_publikasi, waktu_baca, status_publikasi 
-            FROM artikel_edukasi 
-            WHERE status_publikasi = 'published'";
+    $sql = "SELECT id, judul_artikel, slug, deskripsi_singkat, gambar_thumbnail,
+               tanggal_publikasi, waktu_baca, status_publikasi,
+               COALESCE(OCTET_LENGTH(foto_blob), 0) > 0 AS ada_foto
+        FROM artikel_edukasi
+        WHERE status_publikasi = 'published'";
     $countSql = "SELECT COUNT(*) FROM artikel_edukasi WHERE status_publikasi = 'published'";
     $params = [];
     $types = "";
@@ -76,7 +108,8 @@ if (preg_match('#^edukasi/([^/]+)$#', $path, $matches)) {
     $sql = "SELECT a.id, a.judul_artikel, a.slug, a.deskripsi_singkat,
                    a.isi_artikel, a.sumber_informasi, a.gambar_thumbnail,
                    a.tanggal_publikasi, a.waktu_baca, a.status_publikasi,
-                   k.nama_kategori AS kategori_artikel
+                   k.nama_kategori AS kategori_artikel,
+                    COALESCE(OCTET_LENGTH(a.foto_blob), 0) > 0 AS ada_foto
             FROM artikel_edukasi AS a
             JOIN kategori_artikel AS k ON k.id = a.kategori_artikel_id
             WHERE a.status_publikasi = 'published'
