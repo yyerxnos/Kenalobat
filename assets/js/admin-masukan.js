@@ -95,7 +95,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return `
         <tr>
           <td>${startNo}</td>
-          <td class="fw-semibold text-dark-navy">${item.nama || '<em>Anonim</em>'}</td>
+          <td class="fw-semibold text-dark-navy">${item.nama ? escapeHtml(item.nama) : '<em>Anonim</em>'}</td>
           <td><span class="badge bg-light text-dark border">${item.jenis}</span></td>
           <td class="text-secondary" style="max-width: 300px;">${escapeHtml(ringkasan)}</td>
           <td class="small">${formatDate(item.created_at)}</td>
@@ -177,11 +177,11 @@ document.addEventListener('DOMContentLoaded', () => {
       <div class="row g-3">
         <div class="col-md-6">
           <label class="small text-secondary mb-1">Pengirim</label>
-          <div class="fw-bold">${item.nama || 'Anonim'}</div>
+          <div class="fw-bold">${escapeHtml(item.nama || 'Anonim')}</div>
         </div>
         <div class="col-md-6">
           <label class="small text-secondary mb-1">Email</label>
-          <div>${item.email || '<span class="text-muted small">Tidak tersedia</span>'}</div>
+          <div>${item.email ? escapeHtml(item.email) : '<span class="text-muted small">Tidak tersedia</span>'}</div>
         </div>
         <div class="col-md-6">
           <label class="small text-secondary mb-1">Jenis Masukan</label>

@@ -162,34 +162,29 @@ class FeedbackService {
   }
 
   static async getAll(params = {}) {
-    const query = {};
-    if (params.page) query.page = params.page;
-    if (params.limit) query.limit = params.limit;
-    if (params.q) query.q = params.q;
-    if (params.jenis) query.jenis = params.jenis;
-    if (params.status) query.status = params.status;
-
-    return DataRepository.list('/masukan', { query });
+    return DataRepository.list('/masukan-admin.php', { query: params });
   }
 
   static async getById(id) {
-    return DataRepository.item(`/masukan/${encodeURIComponent(id)}`);
+    return DataRepository.item('/masukan-admin.php?id=' + encodeURIComponent(id));
   }
 
   static async updateStatus(id, status) {
-    return DataRepository.request(`/masukan/${encodeURIComponent(id)}/status`, {
+    const token = document.querySelector('meta[name="csrf-token"]').content;
+
+    return DataRepository.request('/masukan-admin.php?id=' + encodeURIComponent(id), {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRF-Token': token
+      },
       body: JSON.stringify({ status })
     }).then(body => ({ success: true, data: body.data }))
       .catch(err => DataRepository.failure(err));
   }
 
   static async archive(id) {
-    return DataRepository.request(`/masukan/${encodeURIComponent(id)}/archive`, {
-      method: 'POST'
-    }).then(body => ({ success: true, data: body.data }))
-      .catch(err => DataRepository.failure(err));
+    return this.updateStatus(id, 'Diarsipkan');
   }
 }
 
@@ -198,7 +193,7 @@ class FeedbackService {
 // -------------------------------------------------------------
 class DashboardService {
   static async getSummary() {
-    return DataRepository.item('/dashboard/summary');
+    return DataRepository.item('/masukan-admin.php?ringkasan=1');
   }
 }
 
