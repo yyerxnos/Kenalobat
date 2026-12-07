@@ -1,0 +1,78 @@
+/* Animasi hero terpisah dari CSS inti agar mudah dimatikan saat debug. */
+.hero-section{position:relative;overflow:hidden}
+.hero-content,.hero-overlay{position:relative;z-index:2}
+.hero-search button{position:relative;overflow:hidden}
+.hero-search button::after{content:"";position:absolute;inset:-40% auto -40% -60%;width:35%;background:rgba(255,255,255,.45);transform:skewX(-20deg);animation:buttonShine 4.8s ease-in-out 1.8s infinite}
+@keyframes buttonShine{0%,65%,100%{left:-60%}75%{left:125%}}
+@media(max-width:767.98px){.hero-search button::after{display:none}}
+@media(prefers-reduced-motion:reduce){.hero-search button::after{animation:none}}
+
+/* Kartu obat & artikel: masuk sekali saat terlihat, lalu diam. */
+.js-motion .medicine-card.anim-ready,
+.js-motion .article-card.anim-ready,
+.js-motion .feature-pillar-card.anim-ready,
+.js-motion .principle-item.anim-ready{opacity:0;transform:translateY(16px)}
+
+.js-motion .medicine-card.anim-ready.is-visible,
+.js-motion .article-card.anim-ready.is-visible,
+.js-motion .feature-pillar-card.anim-ready.is-visible,
+.js-motion .principle-item.anim-ready.is-visible{opacity:1;transform:none;transition:opacity .5s ease,transform .55s cubic-bezier(.22,.8,.35,1.15);transition-delay:calc(var(--card-index,0) * 80ms)}
+
+.medicine-card .medicine-image img,
+.article-thumb img,
+.featured-img-wrap img{transition:transform .38s ease,filter .38s ease}
+
+@media(hover:hover) and (pointer:fine){
+  .medicine-card.tilt-on{transform:rotateX(var(--tilt-y,0deg)) rotateY(var(--tilt-x,0deg)) translateY(-3px);transition:transform .18s ease-out,box-shadow .18s ease-out;transform-style:preserve-3d}
+  .medicine-card.tilt-on .medicine-image img{transform:translateY(-6px) scale(1.03)}
+}
+.card-link i,
+.article-link i,
+.home-medicine-grid .medicine-card a i{transition:transform .24s ease}
+.card-link:hover i,
+.article-link:hover i,
+.home-medicine-grid .medicine-card a:hover i{transform:translateX(5px)}
+
+@media(prefers-reduced-motion:reduce){
+  .js-motion .medicine-card.anim-ready,
+  .js-motion .article-card.anim-ready,
+  .js-motion .feature-pillar-card.anim-ready,
+  .js-motion .principle-item.anim-ready{opacity:1;transform:none;transition:none}
+  .medicine-card .medicine-image img,
+  .article-thumb img,
+  .featured-img-wrap img,
+  .card-link i,
+  .article-link i{transition:none}
+}
+
+/* Detail obat: progress baca tipis, gambar masuk sekali. */
+.read-progress{position:fixed;left:0;top:0;height:3px;width:100%;transform:scaleX(0);transform-origin:0 50%;background:linear-gradient(90deg,#14B8A6,#0EA5C6);z-index:1080;pointer-events:none;transition:transform .12s linear}
+.js-motion .product-visual img.detail-image-in{animation:detailImageIn .62s cubic-bezier(.22,.8,.35,1.1) both}
+@keyframes detailImageIn{from{opacity:0;transform:scale(.94) rotate(-1.2deg)}to{opacity:1;transform:none}}
+.js-motion .info-list article.info-ready{opacity:0;transform:translateY(12px)}
+.js-motion .info-list article.info-ready.is-visible{opacity:1;transform:none;transition:opacity .45s ease,transform .5s cubic-bezier(.22,.8,.35,1.12);transition-delay:calc(var(--info-index,0) * 70ms)}
+
+/* Keyframe animations for Page Introductions */
+@keyframes pageFadeIn{from{opacity:0}to{opacity:1}}
+@keyframes pageFadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+.js-motion .page-intro-header .page-badge{animation:pageFadeUp .35s ease both}
+.js-motion .page-intro-header h1{animation:pageFadeUp .4s ease .05s both}
+.js-motion .page-intro-header .lead-text{animation:pageFadeUp .45s ease .1s both}
+
+.js-motion .catalog-page .site-header{animation:pageFadeIn .3s ease both}
+.js-motion .catalog-page .catalog-intro .section-kicker{animation:pageFadeUp .32s ease both}
+.js-motion .catalog-page .catalog-intro h1{animation:pageFadeUp .34s ease .04s both}
+.js-motion .catalog-page .catalog-intro>p:not(.section-kicker){animation:pageFadeUp .36s ease .08s both}
+.js-motion .catalog-page .catalog-tools{animation:pageFadeUp .38s ease .12s both}
+
+@media(prefers-reduced-motion:reduce){
+  .js-motion .page-intro-header .page-badge,
+  .js-motion .page-intro-header h1,
+  .js-motion .page-intro-header .lead-text,
+  .js-motion .catalog-page .site-header,
+  .js-motion .catalog-page .catalog-intro .section-kicker,
+  .js-motion .catalog-page .catalog-intro h1,
+  .js-motion .catalog-page .catalog-intro>p:not(.section-kicker),
+  .js-motion .catalog-page .catalog-tools{animation:none}
+}

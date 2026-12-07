@@ -1,0 +1,147 @@
+/* Autocomplete dropdown pada search bar Hero Beranda.
+   Desain search bar tidak diubah: file ini hanya menambah panel rekomendasi. */
+
+/* Anchor dropdown: form search jadi containing block untuk panel absolut. */
+.hero-search {
+  position: relative;
+  z-index: 40;
+}
+
+/* Hero memakai overflow:hidden untuk sudut membulat. Panel rekomendasi butuh
+   ruang vertikal di luar tinggi Hero, jadi clipping dipindah ke layer foto/overlay. */
+.home-page .hero-section {
+  overflow: visible;
+}
+
+.home-page .hero-photo,
+.home-page .hero-overlay {
+  border-radius: 10px;
+}
+
+.hero-search-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  z-index: 60;
+  display: none;
+  padding: 6px;
+  border: 1px solid #dbe7ee;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 16px 36px rgba(6, 32, 48, 0.18);
+  max-height: min(400px, 60vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  text-align: left;
+}
+
+.hero-search-dropdown.is-open {
+  display: block;
+}
+
+.hero-search-option {
+  display: block;
+  width: 100%;
+  padding: 11px 13px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.hero-search-option + .hero-search-option {
+  margin-top: 2px;
+}
+
+.hero-search-option:hover,
+.hero-search-option.is-active {
+  background: #eef8f8;
+}
+
+.hero-search-option .option-name {
+  display: block;
+  color: #142338;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.hero-search-option .option-name mark {
+  padding: 0;
+  background: #c8f2ee;
+  color: inherit;
+  border-radius: 3px;
+}
+
+.hero-search-option .option-category {
+  display: inline-block;
+  margin-top: 3px;
+  color: #08a9a4;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.hero-search-option .option-desc {
+  margin: 3px 0 0;
+  overflow: hidden;
+  color: #64748b;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.hero-search-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px 14px;
+  color: #64748b;
+  font-size: 0.88rem;
+  text-align: center;
+}
+
+.hero-search-state.is-error {
+  color: #b42318;
+}
+
+.hero-search-spinner {
+  width: 15px;
+  height: 15px;
+  border: 2px solid #cfe3e6;
+  border-top-color: #08a9a4;
+  border-radius: 50%;
+  animation: heroSearchSpin 0.7s linear infinite;
+  flex: 0 0 auto;
+}
+
+@keyframes heroSearchSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-search-spinner {
+    animation-duration: 2s;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .hero-search-dropdown {
+    max-height: min(320px, 52vh);
+  }
+
+  .hero-search-option {
+    padding: 10px 11px;
+  }
+}
